@@ -25,14 +25,14 @@ export default function OrderItemsDetailList({
 
   return (
     <ul
-      className={`space-y-2 text-right text-xs text-gray-300 ${className}`}
+      className={`space-y-2 text-right text-sm text-gray-300 ${className}`}
       dir="rtl"
     >
       {entries.map((entry, waIdx) => {
         if (entry.type === "header") {
           return (
             <li key={`wa-h-${waIdx}`} className="list-none py-1">
-              <p className="text-[11px] font-bold text-primary/95">
+              <p className="text-[13px] font-bold text-primary/95">
                 {entry.label}
               </p>
             </li>
@@ -63,50 +63,50 @@ export default function OrderItemsDetailList({
               {" — "}₪{lineTotal}
             </p>
             {it.sizeLabel ? (
-              <p className="mt-1 text-[11px] text-gray-400">
+              <p className="mt-1 text-[13px] text-gray-400">
                 {t("checkout.size")}: {it.sizeLabel}
               </p>
             ) : null}
             {it.variantLabel ? (
-              <p className="text-[11px] text-gray-400">
+              <p className="text-[13px] text-gray-400">
                 {t("checkout.variant")}: {it.variantLabel}
               </p>
             ) : null}
             {saladsText != null ? (
-              <p className="text-[11px] text-gray-400">
+              <p className="text-[13px] text-gray-400">
                 {t("checkout.saladsPrefix")}: {saladsText}
               </p>
             ) : null}
             {mealDesc ? (
-              <p className="text-[11px] text-gray-400">
+              <p className="text-[13px] text-gray-400">
                 {t("checkout.specialMealComponentsPrefix")}: {mealDesc}
               </p>
             ) : null}
             {typeof it.bunSauceOnBun === "boolean" ? (
-              <p className="text-[11px] text-gray-400">
+              <p className="text-[13px] text-gray-400">
                 {t("checkout.bunSauceOnBunPrefix")}:{" "}
                 {it.bunSauceOnBun ? t("ui.bunSauceYes") : t("ui.bunSauceNo")}
               </p>
             ) : null}
             {it.burgerDoneness?.label ? (
-              <p className="text-[11px] text-gray-400">
+              <p className="text-[13px] text-gray-400">
                 {t("checkout.donenessPrefix")}: {it.burgerDoneness.label}
               </p>
             ) : null}
             {it.toppings?.length ? (
-              <p className="text-[11px] text-gray-400">
+              <p className="text-[13px] text-gray-400">
                 {t("checkout.toppingsPrefix")}:{" "}
                 {it.toppings.map((x) => x.label).join(", ")}
               </p>
             ) : null}
             {it.extras?.length ? (
-              <p className="text-[11px] text-gray-400">
+              <p className="text-[13px] text-gray-400">
                 {t("checkout.extrasPrefix")}:{" "}
                 {it.extras.map((x) => x.label).join(", ")}
               </p>
             ) : null}
             {it.mealFriesLabel ? (
-              <p className="text-[11px] font-medium text-emerald-200/90">
+              <p className="text-[13px] font-medium text-emerald-200/90">
                 {t("checkout.mealFriesPrefix")}: {it.mealFriesLabel}
                 {Number.isFinite(Number(it.mealFriesPrice))
                   ? ` (+₪${Number(it.mealFriesPrice).toFixed(0)})`
@@ -114,7 +114,7 @@ export default function OrderItemsDetailList({
               </p>
             ) : null}
             {it.requestedDrinkLabel ? (
-              <p className="text-[11px] font-medium text-sky-200/90">
+              <p className="text-[13px] font-medium text-sky-200/90">
                 {t("wa.drink")}: {it.requestedDrinkLabel}
                 {Number.isFinite(Number(it.requestedDrinkPrice))
                   ? ` (+₪${Number(it.requestedDrinkPrice).toFixed(0)})`
@@ -122,7 +122,7 @@ export default function OrderItemsDetailList({
               </p>
             ) : null}
             {it.sellerNotes ? (
-              <p className="text-[11px] text-primary">
+              <p className="text-[13px] text-primary">
                 {t("ui.sellerNotes")}: {it.sellerNotes}
               </p>
             ) : null}

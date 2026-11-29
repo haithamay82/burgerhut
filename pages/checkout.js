@@ -1098,7 +1098,7 @@ export default function CheckoutPage() {
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div className="min-w-0">
             <h2 className="mb-1 text-lg font-bold">{t("checkout.title")}</h2>
-            <p className="text-xs text-gray-400">{t("checkout.subtitle")}</p>
+            <p className="text-sm text-gray-400">{t("checkout.subtitle")}</p>
           </div>
           <Link
             href="/"
@@ -1114,10 +1114,10 @@ export default function CheckoutPage() {
           {t("checkout.emptyCart")}
         </p>
       ) : (
-        <section className="mb-4 card p-3 text-xs">
-          <h3 className="mb-2 text-sm font-semibold">{t("checkout.summary")}</h3>
+        <section className="mb-4 card p-3 text-sm">
+          <h3 className="mb-2 text-base font-semibold">{t("checkout.summary")}</h3>
           {cartPattyError ? (
-            <p className="mb-2 whitespace-pre-line rounded-lg border border-red-500/40 bg-red-950/40 px-2 py-2 text-[11px] font-semibold leading-snug text-red-200">
+            <p className="mb-2 whitespace-pre-line rounded-lg border border-red-500/40 bg-red-950/40 px-2 py-2 text-[13px] font-semibold leading-snug text-red-200">
               {cartPattyError}
             </p>
           ) : null}
@@ -1146,17 +1146,17 @@ export default function CheckoutPage() {
                       )}
                     </div>
                     {item.sizeLabel && (
-                      <p className="text-[11px] text-gray-400">
+                      <p className="text-[13px] text-gray-400">
                         {t("checkout.size")}: {item.sizeLabel}
                       </p>
                     )}
                     {item.variantLabel && (
-                      <p className="text-[11px] text-gray-400">
+                      <p className="text-[13px] text-gray-400">
                         {t("checkout.variant")}: {item.variantLabel}
                       </p>
                     )}
                     {item.salads?.length ? (
-                      <p className="text-[11px] text-gray-400">
+                      <p className="text-[13px] text-gray-400">
                         {t("checkout.saladsPrefix")}:{" "}
                         {sortSaladsForDisplay(item.salads)
                           .map((x) => x.label)
@@ -1173,13 +1173,13 @@ export default function CheckoutPage() {
                       );
                       if (!mealDesc) return null;
                       return (
-                        <p className="text-[11px] text-gray-400">
+                        <p className="text-[13px] text-gray-400">
                           {t("checkout.specialMealComponentsPrefix")}: {mealDesc}
                         </p>
                       );
                     })()}
                     {typeof item.bunSauceOnBun === "boolean" ? (
-                      <p className="text-[11px] text-gray-400">
+                      <p className="text-[13px] text-gray-400">
                         {t("checkout.bunSauceOnBunPrefix")}:{" "}
                         {item.bunSauceOnBun
                           ? t("ui.bunSauceYes")
@@ -1187,25 +1187,25 @@ export default function CheckoutPage() {
                       </p>
                     ) : null}
                     {item.burgerDoneness?.label ? (
-                      <p className="text-[11px] text-gray-400">
+                      <p className="text-[13px] text-gray-400">
                         {t("checkout.donenessPrefix")}:{" "}
                         {item.burgerDoneness.label}
                       </p>
                     ) : null}
                     {item.toppings?.length ? (
-                      <p className="text-[11px] text-gray-400">
+                      <p className="text-[13px] text-gray-400">
                         {t("checkout.toppingsPrefix")}:{" "}
                         {item.toppings.map((x) => x.label).join(", ")}
                       </p>
                     ) : null}
                     {item.extras?.length ? (
-                      <p className="text-[11px] text-gray-400">
+                      <p className="text-[13px] text-gray-400">
                         {t("checkout.extrasPrefix")}:{" "}
                         {item.extras.map((x) => x.label).join(", ")}
                       </p>
                     ) : null}
                     {item.mealFriesLabel ? (
-                      <p className="text-[11px] font-medium text-emerald-200/90">
+                      <p className="text-[13px] font-medium text-emerald-200/90">
                         {t("checkout.mealFriesPrefix")}: {item.mealFriesLabel}
                         {Number.isFinite(Number(item.mealFriesPrice))
                           ? ` (+₪${formatIls(Number(item.mealFriesPrice))})`
@@ -1213,7 +1213,7 @@ export default function CheckoutPage() {
                       </p>
                     ) : null}
                     {item.requestedDrinkLabel ? (
-                      <p className="text-[11px] font-medium text-sky-200/90">
+                      <p className="text-[13px] font-medium text-sky-200/90">
                         {t("wa.drink")}: {item.requestedDrinkLabel}
                         {Number.isFinite(Number(item.requestedDrinkPrice))
                           ? ` (+₪${formatIls(Number(item.requestedDrinkPrice))})`
@@ -1221,11 +1221,11 @@ export default function CheckoutPage() {
                       </p>
                     ) : null}
                     {item.sellerNotes ? (
-                      <p className="mt-1 text-[11px] text-amber-200/90">
+                      <p className="mt-1 text-[13px] text-amber-200/90">
                         {t("ui.sellerNotes")}: {item.sellerNotes}
                       </p>
                     ) : null}
-                    <p className="mt-1 text-[11px] text-gray-400">
+                    <p className="mt-1 text-[13px] text-gray-400">
                       {t("checkout.unitPrice")}: ₪{formatIls(safePrice(item))}
                     </p>
                     {lineOos ? (
@@ -1279,7 +1279,7 @@ export default function CheckoutPage() {
                           );
                           if (cat) openMealEditLine(cat, item);
                         }}
-                        className="text-[11px] font-semibold text-sky-400 underline-offset-2 hover:text-sky-300 hover:underline"
+                        className="text-[13px] font-semibold text-sky-400 underline-offset-2 hover:text-sky-300 hover:underline"
                       >
                         {t("cart.editMeal")}
                       </button>
@@ -1287,7 +1287,7 @@ export default function CheckoutPage() {
                     <button
                       type="button"
                       onClick={() => removeItem(item.id)}
-                      className="text-[11px] font-semibold leading-none text-red-400 hover:text-red-300"
+                      className="text-[13px] font-semibold leading-none text-red-400 hover:text-red-300"
                     >
                       {t("checkout.remove")}
                     </button>
@@ -1348,7 +1348,7 @@ export default function CheckoutPage() {
                 </div>
                 {geo.status === "ok" &&
                 (geo.villageLabelHe || geo.villageLabelAr) ? (
-                  <p className="text-[10px] text-gray-500">
+                  <p className="text-xs text-gray-500">
                     {t("checkout.deliveryVillageLine")}:{" "}
                     {locale === "ar"
                       ? geo.villageLabelAr || geo.villageLabelHe
@@ -1357,7 +1357,7 @@ export default function CheckoutPage() {
                 ) : null}
               </>
             ) : form.orderType === "delivery" ? (
-              <p className="text-[10px] text-amber-200/80">
+              <p className="text-xs text-amber-200/80">
                 {t("checkout.mapSelectHint")}
               </p>
             ) : null}
@@ -1375,14 +1375,14 @@ export default function CheckoutPage() {
 
       <form
         onSubmit={handleSubmit}
-        className="card space-y-3 p-3 text-xs"
+        className="card space-y-3 p-3 text-sm"
         noValidate
       >
-        <h3 className="text-sm font-semibold">{t("checkout.customer")}</h3>
+        <h3 className="text-base font-semibold">{t("checkout.customer")}</h3>
 
         <div className="space-y-2">
           <div>
-            <label className="mb-1 block text-[11px] text-gray-300">
+            <label className="mb-1 block text-[13px] text-gray-300">
               {t("checkout.firstName")}
             </label>
             <input
@@ -1390,19 +1390,19 @@ export default function CheckoutPage() {
               name="firstName"
               value={form.firstName}
               onChange={handleChange}
-              className="w-full rounded-lg border border-slate-700 bg-slate-900/60 px-3 py-2 text-xs outline-none focus:border-primary"
+              className="w-full rounded-lg border border-slate-700 bg-slate-900/60 px-3 py-2 text-sm outline-none focus:border-primary"
               placeholder={t("checkout.firstNamePh")}
               autoComplete="given-name"
             />
             {errors.firstName && (
-              <p className="mt-1 text-[11px] text-red-400">
+              <p className="mt-1 text-[13px] text-red-400">
                 {errors.firstName}
               </p>
             )}
           </div>
 
           <div>
-            <label className="mb-1 block text-[11px] text-gray-300">
+            <label className="mb-1 block text-[13px] text-gray-300">
               {t("checkout.lastName")}
             </label>
             <input
@@ -1410,19 +1410,19 @@ export default function CheckoutPage() {
               name="lastName"
               value={form.lastName}
               onChange={handleChange}
-              className="w-full rounded-lg border border-slate-700 bg-slate-900/60 px-3 py-2 text-xs outline-none focus:border-primary"
+              className="w-full rounded-lg border border-slate-700 bg-slate-900/60 px-3 py-2 text-sm outline-none focus:border-primary"
               placeholder={t("checkout.lastNamePh")}
               autoComplete="family-name"
             />
             {errors.lastName && (
-              <p className="mt-1 text-[11px] text-red-400">
+              <p className="mt-1 text-[13px] text-red-400">
                 {errors.lastName}
               </p>
             )}
           </div>
 
           <div>
-            <label className="mb-1 block text-[11px] text-gray-300">
+            <label className="mb-1 block text-[13px] text-gray-300">
               {t("checkout.phone")}
             </label>
             <input
@@ -1430,24 +1430,24 @@ export default function CheckoutPage() {
               name="phone"
               value={form.phone}
               onChange={handleChange}
-              className="w-full rounded-lg border border-slate-700 bg-slate-900/60 px-3 py-2 text-xs outline-none focus:border-primary"
+              className="w-full rounded-lg border border-slate-700 bg-slate-900/60 px-3 py-2 text-sm outline-none focus:border-primary"
               placeholder="05XXXXXXXX"
             />
             {errors.phone && (
-              <p className="mt-1 text-[11px] text-red-400">{errors.phone}</p>
+              <p className="mt-1 text-[13px] text-red-400">{errors.phone}</p>
             )}
             {form.firstName.trim() &&
             form.lastName.trim() &&
             form.phone.trim() ? (
               <div className="mt-2 flex flex-wrap items-center gap-2">
-                <span className="text-[11px] text-gray-400">
+                <span className="text-[13px] text-gray-400">
                   {t("checkout.saveContactQuestion")}
                 </span>
                 <div className="flex gap-1" role="group" aria-label={t("checkout.saveContactQuestion")}>
                   <button
                     type="button"
                     onClick={() => setSaveContactChoice(true)}
-                    className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold transition-colors ${
+                    className={`rounded-full border px-2.5 py-0.5 text-sm font-semibold transition-colors ${
                       saveContactChoice
                         ? "border-primary bg-primary/15 text-primary"
                         : "border-slate-600 text-gray-400 hover:border-slate-500"
@@ -1458,7 +1458,7 @@ export default function CheckoutPage() {
                   <button
                     type="button"
                     onClick={() => setSaveContactChoice(false)}
-                    className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold transition-colors ${
+                    className={`rounded-full border px-2.5 py-0.5 text-sm font-semibold transition-colors ${
                       !saveContactChoice
                         ? "border-primary bg-primary/15 text-primary"
                         : "border-slate-600 text-gray-400 hover:border-slate-500"
@@ -1472,7 +1472,7 @@ export default function CheckoutPage() {
           </div>
 
           <div>
-            <label className="mb-1 block text-[11px] text-gray-300">
+            <label className="mb-1 block text-[13px] text-gray-300">
               {t("checkout.orderType")}
             </label>
             <div className="flex gap-2">
@@ -1481,7 +1481,7 @@ export default function CheckoutPage() {
                 onClick={() =>
                   setForm((prev) => ({ ...prev, orderType: "pickup" }))
                 }
-                className={`flex-1 rounded-full border px-3 py-1 text-[11px] ${
+                className={`flex-1 rounded-full border px-3 py-1 text-sm ${
                   form.orderType === "pickup"
                     ? "border-primary bg-primary/10 text-primary"
                     : "border-slate-700 text-gray-300"
@@ -1494,7 +1494,7 @@ export default function CheckoutPage() {
                 onClick={() =>
                   setForm((prev) => ({ ...prev, orderType: "delivery" }))
                 }
-                className={`flex-1 rounded-full border px-3 py-1 text-[11px] ${
+                className={`flex-1 rounded-full border px-3 py-1 text-sm ${
                   form.orderType === "delivery"
                     ? "border-primary bg-primary/10 text-primary"
                     : "border-slate-700 text-gray-300"
@@ -1522,22 +1522,22 @@ export default function CheckoutPage() {
                   {deliveryMapPoint.label}
                 </p>
               ) : (
-                <p className="text-[11px] text-gray-500">
+                <p className="text-[13px] text-gray-500">
                   {t("checkout.mapOpenField")}
                 </p>
               )}
               {geo.status === "loading" ? (
-                <p className="text-[10px] text-gray-500">
+                <p className="text-xs text-gray-500">
                   {t("checkout.geocoding")}
                 </p>
               ) : null}
               {geo.status === "error" && !mapPickerOpen ? (
-                <p className="text-[11px] text-red-400">
+                <p className="text-[13px] text-red-400">
                   {t("checkout.geocodeFail")}
                 </p>
               ) : null}
               <div>
-                <label className="mb-1 block text-[11px] text-gray-400">
+                <label className="mb-1 block text-[13px] text-gray-400">
                   {t("checkout.outsideNotesOptional")}
                 </label>
                 <textarea
@@ -1545,17 +1545,17 @@ export default function CheckoutPage() {
                   value={form.addressDetail}
                   onChange={handleChange}
                   rows={2}
-                  className="w-full rounded-lg border border-slate-700 bg-slate-900/60 px-3 py-2 text-xs outline-none focus:border-primary"
+                  className="w-full rounded-lg border border-slate-700 bg-slate-900/60 px-3 py-2 text-sm outline-none focus:border-primary"
                   placeholder={t("checkout.outsideNotesPh")}
                 />
               </div>
               {errors.address && (
-                <p className="mt-1 text-[11px] text-red-400">
+                <p className="mt-1 text-[13px] text-red-400">
                   {errors.address}
                 </p>
               )}
               {errors.deliveryGeocode && (
-                <p className="mt-1 text-[11px] text-red-400">
+                <p className="mt-1 text-[13px] text-red-400">
                   {errors.deliveryGeocode}
                 </p>
               )}
@@ -1564,7 +1564,7 @@ export default function CheckoutPage() {
         </div>
 
         <div className="mt-2 border-t border-slate-800 pt-3">
-          <h3 className="mb-2 text-sm font-semibold">{t("checkout.couponTitle")}</h3>
+          <h3 className="mb-2 text-base font-semibold">{t("checkout.couponTitle")}</h3>
           <div className="flex gap-2">
             <input
               type="text"
@@ -1581,14 +1581,14 @@ export default function CheckoutPage() {
               type="button"
               onClick={applyCoupon}
               disabled={couponBusy}
-              className="rounded-full border border-primary/60 px-3 py-2 text-[11px] font-semibold text-primary disabled:opacity-50"
+              className="rounded-full border border-primary/60 px-3 py-2 text-[13px] font-semibold text-primary disabled:opacity-50"
             >
               {couponBusy ? t("checkout.couponChecking") : t("checkout.couponApply")}
             </button>
           </div>
           {couponMsg ? (
             <p
-              className={`mt-1 text-[11px] ${
+              className={`mt-1 text-[13px] ${
                 appliedCoupon ? "text-emerald-300/90" : "text-red-400"
               }`}
             >
@@ -1598,14 +1598,14 @@ export default function CheckoutPage() {
         </div>
 
         <div className="mt-2 border-t border-slate-800 pt-3">
-          <h3 className="mb-2 text-sm font-semibold">{t("checkout.payment")}</h3>
+          <h3 className="mb-2 text-base font-semibold">{t("checkout.payment")}</h3>
           <div className="grid grid-cols-3 gap-2 items-end">
             {PAYMENT_METHODS.map((m) => (
               <button
                 key={m.id}
                 type="button"
                 onClick={() => selectPayment(m.id)}
-                className={`rounded-full border px-3 py-2 text-[11px] ${
+                className={`rounded-full border px-3 py-2 text-sm ${
                   form.payment === m.id
                     ? "border-primary bg-primary/10 text-primary"
                     : "border-slate-700 text-gray-300"
@@ -1618,14 +1618,14 @@ export default function CheckoutPage() {
         </div>
 
         <div className="mt-3 space-y-2 rounded-xl border border-slate-700/80 bg-slate-900/40 p-3">
-          <h3 className="text-sm font-semibold text-gray-100">
+          <h3 className="text-base font-semibold text-gray-100">
             {t("checkout.readyWhenTitle")}
           </h3>
           <div className="flex flex-col gap-2">
             <button
               type="button"
               onClick={() => setReadyWhen("immediate")}
-              className={`rounded-xl border px-3 py-2 text-right text-[11px] leading-snug ${
+              className={`rounded-xl border px-3 py-2 text-right text-sm leading-snug ${
                 readyWhen === "immediate"
                   ? "border-primary bg-primary/10 text-primary"
                   : "border-slate-700 text-gray-300"
@@ -1639,7 +1639,7 @@ export default function CheckoutPage() {
                 setReadyWhen("later");
                 setReadyTimeLocal((prev) => prev || defaultLaterReadyTimeLocal());
               }}
-              className={`rounded-xl border px-3 py-2 text-right text-[11px] leading-snug ${
+              className={`rounded-xl border px-3 py-2 text-right text-sm leading-snug ${
                 readyWhen === "later"
                   ? "border-primary bg-primary/10 text-primary"
                   : "border-slate-700 text-gray-300"
@@ -1649,7 +1649,7 @@ export default function CheckoutPage() {
             </button>
           </div>
           {readyWhen === "later" ? (
-            <label className="mt-1 block text-[11px] text-gray-400">
+            <label className="mt-1 block text-[13px] text-gray-400">
               {t("checkout.readyWhenTimeLabel")}
               <input
                 type="time"
@@ -1657,19 +1657,19 @@ export default function CheckoutPage() {
                 onChange={(e) => setReadyTimeLocal(e.target.value)}
                 className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-900/60 px-3 py-2 text-sm text-gray-100 outline-none focus:border-primary"
               />
-              <span className="mt-1 block text-[10px] text-gray-500">
+              <span className="mt-1 block text-xs text-gray-500">
                 {t("checkout.readyWhenLaterHint")}
               </span>
             </label>
           ) : null}
           {errors.readyWhen ? (
-            <p className="text-[11px] text-red-400">{errors.readyWhen}</p>
+            <p className="text-[13px] text-red-400">{errors.readyWhen}</p>
           ) : null}
         </div>
 
         {form.orderType === "delivery" && geo.agreedWithRestaurant ? (
           <div className="mt-3 space-y-2 rounded-xl border border-slate-700/80 bg-slate-900/40 p-3">
-            <p className="text-[11px] leading-snug text-amber-200/90">
+            <p className="text-[13px] leading-snug text-amber-200/90">
               {t("checkout.agreedDeliveryPayHint")}
             </p>
           </div>
@@ -1677,10 +1677,10 @@ export default function CheckoutPage() {
           <div className="mt-3 space-y-2 rounded-xl border border-slate-700/80 bg-slate-900/40 p-3">
             {form.payment === "cash" ? (
               <>
-                <h4 className="text-[11px] font-semibold text-gray-200">
+                <h4 className="text-[13px] font-semibold text-gray-200">
                   {t("checkout.deliveryPayCashTitle")}
                 </h4>
-                <p className="text-[11px] leading-snug text-gray-400">
+                <p className="text-[13px] leading-snug text-gray-400">
                   {t("checkout.cashCourierFullHint")}
                 </p>
                 <p className="text-sm font-bold text-primary">
@@ -1690,10 +1690,10 @@ export default function CheckoutPage() {
               </>
             ) : needsOnlineDeliverySplit ? (
               <>
-                <h4 className="text-[11px] font-semibold text-gray-200">
+                <h4 className="text-[13px] font-semibold text-gray-200">
                   {t("checkout.deliveryPayOnlineTitle")}
                 </h4>
-                <p className="mb-2 text-[10px] leading-snug text-gray-500">
+                <p className="mb-2 text-xs leading-snug text-gray-500">
                   {t("checkout.deliveryPayOnlineHint")}
                 </p>
                 <div className="flex flex-col gap-2">
@@ -1705,7 +1705,7 @@ export default function CheckoutPage() {
                         deliveryPayTo: "restaurant_all",
                       }))
                     }
-                    className={`rounded-xl border px-3 py-2 text-left text-[11px] leading-snug ${
+                    className={`rounded-xl border px-3 py-2 text-left text-[13px] leading-snug ${
                       form.deliveryPayTo === "restaurant_all"
                         ? "border-primary bg-primary/10 text-primary"
                         : "border-slate-700 text-gray-300"
@@ -1721,7 +1721,7 @@ export default function CheckoutPage() {
                         deliveryPayTo: "courier_delivery",
                       }))
                     }
-                    className={`rounded-xl border px-3 py-2 text-left text-[11px] leading-snug ${
+                    className={`rounded-xl border px-3 py-2 text-left text-[13px] leading-snug ${
                       form.deliveryPayTo === "courier_delivery"
                         ? "border-primary bg-primary/10 text-primary"
                         : "border-slate-700 text-gray-300"
@@ -1733,7 +1733,7 @@ export default function CheckoutPage() {
                   </button>
                 </div>
                 {form.deliveryPayTo === "courier_delivery" ? (
-                  <p className="text-[10px] leading-snug text-amber-200/85">
+                  <p className="text-xs leading-snug text-amber-200/85">
                     <span>{t("checkout.onlinePayFoodOnlyLabel")}</span>{" "}
                     <span className="font-semibold text-amber-100">
                       ₪{formatIls(Math.max(0, discountedFoodTotal - couponDiscountNis))}
@@ -1741,7 +1741,7 @@ export default function CheckoutPage() {
                     . {t("checkout.onlinePayDeliveryToCourier")}
                   </p>
                 ) : form.deliveryPayTo === "restaurant_all" ? (
-                  <p className="text-[10px] leading-snug text-gray-500">
+                  <p className="text-xs leading-snug text-gray-500">
                     <span>{t("checkout.onlinePayFullLabel")}</span>{" "}
                     <span className="font-semibold text-gray-300">
                       ₪{formatIls(grandTotal)}
@@ -1750,7 +1750,7 @@ export default function CheckoutPage() {
                   </p>
                 ) : null}
                 {errors.deliveryPayTo && (
-                  <p className="text-[11px] text-red-400">
+                  <p className="text-[13px] text-red-400">
                     {errors.deliveryPayTo}
                   </p>
                 )}
@@ -1760,23 +1760,23 @@ export default function CheckoutPage() {
         ) : null}
 
         {errors.cart && (
-          <p className="text-[11px] text-red-400">{errors.cart}</p>
+          <p className="text-[13px] text-red-400">{errors.cart}</p>
         )}
         {errors.unavailable && (
-          <p className="text-[11px] text-red-400">{errors.unavailable}</p>
+          <p className="text-[13px] text-red-400">{errors.unavailable}</p>
         )}
         {errors.orderingClosed && (
-          <p className="text-[11px] text-red-400">{errors.orderingClosed}</p>
+          <p className="text-[13px] text-red-400">{errors.orderingClosed}</p>
         )}
         {errors.submit && (
-          <p className="whitespace-pre-line text-[11px] text-red-400">
+          <p className="whitespace-pre-line text-[13px] text-red-400">
             {errors.submit}
           </p>
         )}
 
         {form.payment === "card" ? (
           <div>
-            <label className="mb-1 block text-[11px] font-semibold text-gray-400">
+            <label className="mb-1 block text-[13px] font-semibold text-gray-400">
               {t("checkout.emailOptional")}
               <input
                 type="email"
@@ -1785,7 +1785,7 @@ export default function CheckoutPage() {
                 inputMode="email"
                 value={form.email}
                 onChange={handleChange}
-                className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-900/60 px-3 py-2 text-xs outline-none focus:border-primary"
+                className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-900/60 px-3 py-2 text-sm outline-none focus:border-primary"
                 placeholder={t("checkout.emailPlaceholder")}
               />
             </label>

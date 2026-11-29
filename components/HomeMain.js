@@ -342,7 +342,7 @@ export default function HomeMain({
         <div className="mt-3 flex justify-center border-t border-bh-border pt-3">
           <Link
             href="/admin/orders"
-            className="h-8 w-8 shrink-0 cursor-pointer rounded-[2px] border border-slate-900 bg-bh-overlay shadow-[inset_0_1px_2px_rgba(0,0,0,0.5)] transition-colors hover:border-bh-border hover:bg-bh-overlay focus-visible:outline focus-visible:outline-1 focus-visible:outline-slate-600 focus-visible:outline-offset-2"
+            className="bh-admin-discreet h-8 w-8 shrink-0 cursor-pointer rounded-[2px] border border-slate-900 bg-bh-overlay shadow-[inset_0_1px_2px_rgba(0,0,0,0.5)] transition-colors hover:border-bh-border hover:bg-bh-overlay focus-visible:outline focus-visible:outline-1 focus-visible:outline-slate-600 focus-visible:outline-offset-2"
             title=""
           >
             <span className="sr-only">{t("home.adminDiscreetSr")}</span>

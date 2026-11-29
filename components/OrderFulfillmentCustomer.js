@@ -290,7 +290,7 @@ export default function OrderFulfillmentCustomer({
       className={`w-full max-w-sm rounded-2xl border border-slate-700 bg-slate-900/70 p-3 text-center ${className}`}
       dir="rtl"
     >
-      <p className="text-[11px] font-semibold text-gray-400">
+      <p className="text-[13px] font-semibold text-gray-400">
         {t("orderStatus.customerTitle")}
       </p>
       {gone ? (
@@ -302,7 +302,7 @@ export default function OrderFulfillmentCustomer({
           {t("orderStatus.cancelled")}
         </div>
       ) : err ? (
-        <p className="mt-1 text-xs text-primary">{err}</p>
+        <p className="mt-1 text-sm text-primary">{err}</p>
       ) : resolved ? (
         <>
           <div className="mt-2 flex flex-wrap items-center justify-center gap-2">
@@ -322,7 +322,7 @@ export default function OrderFulfillmentCustomer({
                 type="button"
                 disabled={cancelBusy}
                 onClick={() => void cancelOrder()}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-red-500/60 bg-red-950/50 px-2.5 py-1.5 text-xs font-bold text-red-200 hover:bg-red-900/50 disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-red-500/60 bg-red-950/50 px-2.5 py-1.5 text-sm font-bold text-red-200 hover:bg-red-900/50 disabled:opacity-50"
               >
                 <span>
                   {cancelBusy
@@ -336,10 +336,10 @@ export default function OrderFulfillmentCustomer({
             ) : null}
           </div>
           {cancelErr ? (
-            <p className="mt-1 text-[11px] text-amber-200">{cancelErr}</p>
+            <p className="mt-1 text-[13px] text-amber-200">{cancelErr}</p>
           ) : null}
           {resolved.status === "pending" ? (
-            <p className="mt-2 text-[11px] leading-snug text-gray-400">
+            <p className="mt-2 text-[13px] leading-snug text-gray-400">
               {t("orderStatus.pendingAcceptHint")}
             </p>
           ) : null}
@@ -349,7 +349,7 @@ export default function OrderFulfillmentCustomer({
             </p>
           ) : null}
           {resolved.status === "preparing" && resolved.prepMinutes != null ? (
-            <p className="mt-1 text-[11px] text-gray-400">
+            <p className="mt-1 text-[13px] text-gray-400">
               {t("orderStatus.prepMinutesHint").replace(
                 "{n}",
                 String(resolved.prepMinutes)
@@ -358,7 +358,7 @@ export default function OrderFulfillmentCustomer({
           ) : null}
           {showOrderDetails ? (
             <div className="mt-3 space-y-2 border-t border-slate-700/80 pt-3 text-right">
-              <p className="text-[11px] font-semibold text-gray-400">
+              <p className="text-[13px] font-semibold text-gray-400">
                 {t("orderStatus.orderDetailsTitle")}
               </p>
               <OrderItemsDetailList
@@ -367,7 +367,7 @@ export default function OrderFulfillmentCustomer({
                 locale={locale}
               />
               {orderTotal != null ? (
-                <p className="text-[12px] font-bold text-amber-200/95">
+                <p className="text-sm font-bold text-primary">
                   {t("orderStatus.orderTotal").replace(
                     "{total}",
                     Number(orderTotal).toFixed(2)
@@ -378,43 +378,43 @@ export default function OrderFulfillmentCustomer({
           ) : null}
         </>
       ) : (
-        <p className="mt-2 text-xs text-gray-500">{t("orderStatus.loading")}</p>
+        <p className="mt-2 text-sm text-gray-500">{t("orderStatus.loading")}</p>
       )}
 
       {!gone && pushNeedsPwa ? (
         <div className="mt-3 space-y-1 border-t border-slate-700/80 pt-3">
-          <p className="text-[11px] leading-snug text-amber-100/95">
+          <p className="text-[13px] leading-snug text-amber-100/95">
             {t("orderStatus.pushIosInstallHint")}
           </p>
         </div>
       ) : null}
       {!gone && !pushNeedsPwa && pushOffer ? (
         <div className="mt-3 space-y-2 border-t border-slate-700/80 pt-3">
-          <p className="text-[11px] leading-snug text-gray-300">
+          <p className="text-[13px] leading-snug text-gray-300">
             {t("orderStatus.pushEnableHint")}
           </p>
           <button
             type="button"
             disabled={pushBusy}
             onClick={() => void enablePush()}
-            className="w-full rounded-lg border border-primary/50 bg-primary/15 px-3 py-2 text-xs font-semibold text-primary hover:bg-primary/25 disabled:opacity-50"
+            className="w-full rounded-lg border border-primary/50 bg-primary/15 px-3 py-2 text-sm font-semibold text-primary hover:bg-primary/25 disabled:opacity-50"
           >
             {pushBusy
               ? t("orderStatus.pushEnabling")
               : t("orderStatus.pushEnableBtn")}
           </button>
           {pushMsg ? (
-            <p className="mt-1 text-[11px] text-amber-200/90">{pushMsg}</p>
+            <p className="mt-1 text-[13px] text-amber-200/90">{pushMsg}</p>
           ) : null}
         </div>
       ) : null}
       {!gone && !pushNeedsPwa && !pushOffer && pushActive ? (
-        <p className="mt-2 text-[11px] text-emerald-300/90">
+        <p className="mt-2 text-[13px] text-emerald-300/90">
           {pushMsg || t("orderStatus.pushActive")}
         </p>
       ) : null}
       {!gone && !pushNeedsPwa && !pushOffer && !pushActive && pushMsg ? (
-        <p className="mt-2 text-[11px] text-emerald-300/90">{pushMsg}</p>
+        <p className="mt-2 text-[13px] text-emerald-300/90">{pushMsg}</p>
       ) : null}
     </div>
   );
