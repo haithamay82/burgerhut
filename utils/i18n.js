@@ -9,6 +9,8 @@ const HE = {
   "lang.switch": "שפה",
   "lang.he": "עברית",
   "lang.ar": "العربية",
+  "theme.toLight": "מעבר למצב בהיר",
+  "theme.toDark": "מעבר למצב כהה",
 
   "home.title": "רעבים? הזמינו עכשיו ונכין לכם באהבה ❤",
   "home.titleLine1": "רעבים? הזמינו עכשיו",
@@ -1368,6 +1370,8 @@ const AR = {
   "lang.switch": "اللغة",
   "lang.he": "עברית",
   "lang.ar": "العربية",
+  "theme.toLight": "التبديل إلى الوضع الفاتح",
+  "theme.toDark": "التبديل إلى الوضع الداكن",
 
   "home.title": "جائعون؟ اطلبوا الآن ونحضّر لكم بمحبة ❤",
   "home.titleLine1": "جائعون؟ اطلبوا الآن",

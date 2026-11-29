@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import Head from "next/head";
 import Link from "next/link";
 import { useLocale } from "@/contexts/LocaleContext";
+import ThemeToggle from "@/components/ThemeToggle";
 import {
   readPersistedAdminSecret,
   writePersistedAdminSecret,
@@ -96,9 +97,12 @@ export default function AdminSliderUploadPage() {
       </Head>
       <div className="min-h-screen bg-bh-bg px-4 py-8 text-bh-text" dir="rtl">
         <div className="mx-auto max-w-md space-y-4">
-          <h1 className="text-lg font-bold text-primary">
-            {t("admin.sliderUploadLiteTitle")}
-          </h1>
+          <div className="flex items-start justify-between gap-3">
+            <h1 className="text-lg font-bold text-primary">
+              {t("admin.sliderUploadLiteTitle")}
+            </h1>
+            <ThemeToggle />
+          </div>
           <p className="text-xs leading-relaxed text-bh-faint">
             {t("admin.sliderUploadLiteHint")}
           </p>

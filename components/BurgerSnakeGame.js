@@ -306,7 +306,7 @@ export default function BurgerSnakeGame({ className = "" }) {
 
   return (
     <section
-      className={`w-full max-w-sm rounded-2xl border border-slate-700 bg-slate-900/70 p-3 text-center ${className}`}
+      className={`bh-keep-dark w-full max-w-sm rounded-2xl border border-slate-700 bg-slate-900/70 p-3 text-center ${className}`}
       dir="rtl"
       aria-label={t("snake.title")}
     >

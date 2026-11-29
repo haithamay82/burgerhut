@@ -12,6 +12,7 @@ import { useRouter } from "next/router";
 import { upload as uploadToBlob } from "@vercel/blob/client";
 import { useLocale } from "@/contexts/LocaleContext";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
+import ThemeToggle from "@/components/ThemeToggle";
 import AdminEmployeeHoursPanel from "@/components/AdminEmployeeHoursPanel";
 import { writeEmployeeHoursSecret } from "@/utils/employeeHoursAuthPersist";
 import {
@@ -3081,6 +3082,7 @@ export default function AdminOrdersPage() {
               >
                 {t("admin.backHome")}
               </Link>
+              <ThemeToggle />
               <LanguageSwitcher />
               {loaded && !isEmployee ? (
                 <button

@@ -5,6 +5,7 @@ import FloatingWhatsAppButton from "./FloatingWhatsAppButton";
 import PreOpeningDialog from "./PreOpeningDialog";
 import CurrentDateTime from "./CurrentDateTime";
 import LanguageSwitcher from "./LanguageSwitcher";
+import ThemeToggle from "./ThemeToggle";
 import { useLocale } from "@/contexts/LocaleContext";
 import { useOrderingHours } from "@/contexts/OrderingHoursContext";
 
@@ -63,8 +64,8 @@ export default function Layout({ children }) {
   }, [hoursOpen]);
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-black via-slate-950 to-black text-gray-100">
-      <header className="sticky top-0 z-30 w-full border-b border-slate-800 bg-black/80 backdrop-blur">
+    <div className="min-h-screen bg-gradient-to-b from-bh-grad-from via-bh-grad-via to-bh-grad-to text-bh-text">
+      <header className="sticky top-0 z-30 w-full border-b border-bh-border bg-bh-surface backdrop-blur">
         <div className="relative w-full px-4 py-2 sm:py-2.5">
           <div className="pointer-events-none absolute left-1/2 top-2 z-[40] flex w-max max-w-[calc(100vw-4.5rem)] -translate-x-1/2 justify-center sm:top-2.5">
             <div className="flex w-max max-w-[calc(100vw-4.5rem)] flex-col items-center text-center">
@@ -78,7 +79,7 @@ export default function Layout({ children }) {
                   </div>
                   <Link
                     href="/"
-                    className="relative z-[2] block rounded-lg outline-none transition-opacity hover:opacity-95 focus-visible:ring-2 focus-visible:ring-primary/55 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+                    className="relative z-[2] block rounded-lg outline-none transition-opacity hover:opacity-95 focus-visible:ring-2 focus-visible:ring-primary/55 focus-visible:ring-offset-2 focus-visible:ring-offset-bh-bg"
                     aria-label={t("header.goHome")}
                   >
                     <div className="h-[4.2rem] w-[4.2rem] shrink-0 overflow-hidden rounded-full bg-white ring-1 ring-white/15">
@@ -94,7 +95,7 @@ export default function Layout({ children }) {
                 </div>
                 <Link
                   href="/"
-                  className="relative z-[2] mb-0.5 mt-0.5 rounded-lg outline-none transition-opacity hover:opacity-95 focus-visible:ring-2 focus-visible:ring-primary/55 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+                  className="relative z-[2] mb-0.5 mt-0.5 rounded-lg outline-none transition-opacity hover:opacity-95 focus-visible:ring-2 focus-visible:ring-primary/55 focus-visible:ring-offset-2 focus-visible:ring-offset-bh-bg"
                   aria-label={t("header.goHome")}
                 >
                   <h1 className="inline-flex flex-wrap items-center justify-center gap-x-1 gap-y-0 text-center text-base font-extrabold tracking-tight text-primary sm:text-xl">
@@ -111,7 +112,8 @@ export default function Layout({ children }) {
 
           <div className="pointer-events-none relative z-30 mx-auto min-h-[6.85rem] max-w-4xl sm:min-h-[7.25rem]">
             <div className="flex items-start justify-between gap-2 pt-1">
-              <div className="pointer-events-auto relative flex min-h-[44px] shrink-0 items-center">
+              <div className="pointer-events-auto relative flex min-h-[44px] shrink-0 items-center gap-1.5">
+                <ThemeToggle />
                 <LanguageSwitcher />
               </div>
               <div className="pointer-events-auto flex min-w-0 max-w-[42%] flex-col items-end gap-0.5 text-right text-[11px] text-gray-400 sm:max-w-[38%]">

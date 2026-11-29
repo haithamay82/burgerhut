@@ -3,6 +3,7 @@ import Head from "next/head";
 import Link from "next/link";
 import { useLocale } from "@/contexts/LocaleContext";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
+import ThemeToggle from "@/components/ThemeToggle";
 import {
   formatHoursMinutes,
   isEndTimeInTheFuture,
@@ -361,6 +362,7 @@ export default function EmployeeWorkHoursPage() {
               >
                 {t("workHours.backAdmin")}
               </Link>
+              <ThemeToggle />
               <LanguageSwitcher />
             </div>
           </div>

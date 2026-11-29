@@ -13,12 +13,69 @@
   --bh-elevated: #020617;
   --bh-input: #020617;
   --bh-text: #f3f4f6;
+  --bh-text-secondary: #d1d5db;
   --bh-muted: #d1d5db;
   --bh-faint: #9ca3af;
   --bh-border: #1e293b;
   --bh-border-strong: #334155;
+  --bh-hover: rgba(30, 41, 59, 0.7);
   --bh-overlay: rgba(0, 0, 0, 0.82);
   --bh-overlay-soft: rgba(0, 0, 0, 0.5);
+  --bh-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  --bh-scrollbar-track: #0f172a;
+  --bh-scrollbar-thumb: #334155;
+  --bh-map-slate-950: #020617;
+  --bh-map-slate-900: #0f172a;
+  --bh-map-slate-800: #1e293b;
+  --bh-map-slate-700: #334155;
+  --bh-map-slate-600: #475569;
+  --bh-map-slate-500: #64748b;
+  --bh-map-gray-100: #f3f4f6;
+  --bh-map-gray-200: #e5e7eb;
+  --bh-map-gray-300: #d1d5db;
+  --bh-map-gray-400: #9ca3af;
+  --bh-map-gray-500: #6b7280;
+  --bh-map-gray-600: #4b5563;
+  --bh-map-black: #000000;
+  --bh-map-white-text: #ffffff;
+}
+
+html.light {
+  color-scheme: light;
+  --bh-bg: #f8fafc;
+  --bh-grad-from: #f8fafc;
+  --bh-grad-via: #f1f5f9;
+  --bh-grad-to: #f8fafc;
+  --bh-surface: rgba(255, 255, 255, 0.92);
+  --bh-card: #ffffff;
+  --bh-elevated: #ffffff;
+  --bh-input: #ffffff;
+  --bh-text: #0f172a;
+  --bh-text-secondary: #334155;
+  --bh-muted: #64748b;
+  --bh-faint: #64748b;
+  --bh-border: #e2e8f0;
+  --bh-border-strong: #cbd5e1;
+  --bh-hover: #f1f5f9;
+  --bh-overlay: rgba(15, 23, 42, 0.45);
+  --bh-overlay-soft: rgba(15, 23, 42, 0.28);
+  --bh-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+  --bh-scrollbar-track: #f1f5f9;
+  --bh-scrollbar-thumb: #cbd5e1;
+  --bh-map-slate-950: #f8fafc;
+  --bh-map-slate-900: #ffffff;
+  --bh-map-slate-800: #f1f5f9;
+  --bh-map-slate-700: #e2e8f0;
+  --bh-map-slate-600: #cbd5e1;
+  --bh-map-slate-500: #94a3b8;
+  --bh-map-gray-100: #0f172a;
+  --bh-map-gray-200: #1e293b;
+  --bh-map-gray-300: #334155;
+  --bh-map-gray-400: #64748b;
+  --bh-map-gray-500: #64748b;
+  --bh-map-gray-600: #94a3b8;
+  --bh-map-black: #f8fafc;
+  --bh-map-white-text: #0f172a;
 }
 
 html,
@@ -28,7 +85,32 @@ body,
 }
 
 body {
-  @apply bg-black text-gray-100 antialiased;
+  @apply antialiased;
+  background-color: var(--bh-bg);
+  color: var(--bh-text);
+  transition:
+    background-color 250ms ease,
+    color 250ms ease,
+    border-color 250ms ease,
+    box-shadow 250ms ease;
+}
+
+html.theme-ready body,
+html.theme-ready body * {
+  transition-property: background-color, color, border-color, box-shadow,
+    fill, stroke;
+  transition-duration: 250ms;
+  transition-timing-function: ease;
+}
+
+/* Avoid animating every property forever on interactive controls that need snappy feedback */
+html.theme-ready button,
+html.theme-ready a,
+html.theme-ready input,
+html.theme-ready select,
+html.theme-ready textarea {
+  transition-property: background-color, color, border-color, box-shadow,
+    opacity, transform;
 }
 
 .btn-primary {
@@ -36,7 +118,264 @@ body {
 }
 
 .card {
-  @apply rounded-2xl bg-slate-900/80 border border-slate-800 shadow-lg;
+  border-radius: 1rem;
+  background-color: var(--bh-card);
+  border: 1px solid var(--bh-border);
+  box-shadow: var(--bh-shadow);
+}
+
+/* ---------- Light theme bridge: remap existing dark Tailwind utilities ---------- */
+html.light .bg-black {
+  background-color: var(--bh-map-black) !important;
+}
+html.light .bg-black\/80 {
+  background-color: rgb(248 250 252 / 0.92) !important;
+}
+html.light .bg-black\/70 {
+  background-color: rgb(248 250 252 / 0.88) !important;
+}
+html.light .bg-black\/60 {
+  background-color: rgb(248 250 252 / 0.82) !important;
+}
+html.light .bg-black\/50 {
+  background-color: rgb(248 250 252 / 0.75) !important;
+}
+html.light .bg-black\/40 {
+  background-color: rgb(15 23 42 / 0.08) !important;
+}
+html.light .bg-slate-950 {
+  background-color: var(--bh-map-slate-950) !important;
+}
+html.light .bg-slate-950\/95 {
+  background-color: rgb(248 250 252 / 0.95) !important;
+}
+html.light .bg-slate-950\/90 {
+  background-color: rgb(248 250 252 / 0.92) !important;
+}
+html.light .bg-slate-950\/80 {
+  background-color: rgb(255 255 255 / 0.9) !important;
+}
+html.light .bg-slate-950\/60 {
+  background-color: rgb(255 255 255 / 0.82) !important;
+}
+html.light .bg-slate-950\/50 {
+  background-color: rgb(255 255 255 / 0.75) !important;
+}
+html.light .bg-slate-950\/40 {
+  background-color: rgb(241 245 249 / 0.85) !important;
+}
+html.light .bg-slate-950\/30 {
+  background-color: rgb(241 245 249 / 0.7) !important;
+}
+html.light .bg-slate-900 {
+  background-color: var(--bh-map-slate-900) !important;
+}
+html.light .bg-slate-900\/80 {
+  background-color: rgb(255 255 255 / 0.92) !important;
+}
+html.light .bg-slate-900\/70 {
+  background-color: rgb(255 255 255 / 0.88) !important;
+}
+html.light .bg-slate-900\/60 {
+  background-color: rgb(255 255 255 / 0.84) !important;
+}
+html.light .bg-slate-900\/50 {
+  background-color: rgb(255 255 255 / 0.78) !important;
+}
+html.light .bg-slate-900\/40 {
+  background-color: rgb(241 245 249 / 0.9) !important;
+}
+html.light .bg-slate-800 {
+  background-color: var(--bh-map-slate-800) !important;
+}
+html.light .bg-slate-800\/80 {
+  background-color: rgb(241 245 249 / 0.95) !important;
+}
+html.light .bg-slate-800\/60 {
+  background-color: rgb(241 245 249 / 0.85) !important;
+}
+html.light .bg-slate-700 {
+  background-color: var(--bh-map-slate-700) !important;
+}
+html.light .bg-slate-700\/50 {
+  background-color: rgb(226 232 240 / 0.85) !important;
+}
+html.light .hover\:bg-slate-800:hover {
+  background-color: var(--bh-hover) !important;
+}
+html.light .hover\:bg-slate-800\/70:hover {
+  background-color: var(--bh-hover) !important;
+}
+html.light .hover\:bg-slate-700:hover {
+  background-color: #e2e8f0 !important;
+}
+html.light .hover\:bg-black\/40:hover {
+  background-color: rgb(15 23 42 / 0.06) !important;
+}
+
+html.light .from-black {
+  --tw-gradient-from: var(--bh-grad-from) var(--tw-gradient-from-position);
+  --tw-gradient-to: rgb(248 250 252 / 0) var(--tw-gradient-to-position);
+  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to);
+}
+html.light .via-slate-950 {
+  --tw-gradient-to: rgb(241 245 249 / 0) var(--tw-gradient-to-position);
+  --tw-gradient-stops: var(--tw-gradient-from),
+    var(--bh-grad-via) var(--tw-gradient-via-position), var(--tw-gradient-to);
+}
+html.light .to-black {
+  --tw-gradient-to: var(--bh-grad-to) var(--tw-gradient-to-position);
+}
+
+html.light .border-slate-800,
+html.light .border-slate-800\/80,
+html.light .border-slate-800\/70 {
+  border-color: var(--bh-border) !important;
+}
+html.light .border-slate-700,
+html.light .border-slate-700\/80 {
+  border-color: var(--bh-border) !important;
+}
+html.light .border-slate-600 {
+  border-color: var(--bh-border-strong) !important;
+}
+html.light .border-slate-500,
+html.light .border-slate-400 {
+  border-color: #cbd5e1 !important;
+}
+html.light .border-white\/20,
+html.light .border-white\/15,
+html.light .border-white\/10 {
+  border-color: rgb(226 232 240 / 0.95) !important;
+}
+html.light .ring-white\/10,
+html.light .ring-white\/15 {
+  --tw-ring-color: rgb(226 232 240 / 0.95) !important;
+}
+html.light .ring-offset-black {
+  --tw-ring-offset-color: var(--bh-bg) !important;
+}
+html.light .divide-slate-800 > :not([hidden]) ~ :not([hidden]),
+html.light .divide-slate-700 > :not([hidden]) ~ :not([hidden]) {
+  border-color: var(--bh-border) !important;
+}
+
+html.light .text-gray-100,
+html.light .text-slate-100 {
+  color: var(--bh-map-gray-100) !important;
+}
+html.light .text-gray-200,
+html.light .text-slate-200 {
+  color: var(--bh-map-gray-200) !important;
+}
+html.light .text-gray-300,
+html.light .text-slate-300 {
+  color: var(--bh-map-gray-300) !important;
+}
+html.light .text-gray-400,
+html.light .text-slate-400 {
+  color: var(--bh-map-gray-400) !important;
+}
+html.light .text-gray-500,
+html.light .text-slate-500 {
+  color: var(--bh-map-gray-500) !important;
+}
+html.light .text-gray-600 {
+  color: var(--bh-map-gray-600) !important;
+}
+html.light .hover\:text-gray-200:hover {
+  color: #1e293b !important;
+}
+html.light .hover\:text-gray-100:hover {
+  color: #0f172a !important;
+}
+html.light .placeholder\:text-gray-600::placeholder,
+html.light .placeholder\:text-gray-500::placeholder {
+  color: #94a3b8 !important;
+}
+
+/* Generic white text → dark on light surfaces; keep brand/status pills readable */
+html.light .text-white {
+  color: var(--bh-map-white-text) !important;
+}
+html.light .bg-emerald-500,
+html.light .bg-emerald-600,
+html.light .bg-red-500,
+html.light .bg-red-600,
+html.light .bg-green-500,
+html.light .bg-green-600,
+html.light .bg-rose-500,
+html.light .bg-cyan-600,
+html.light .bg-blue-600,
+html.light .bg-\[\#25D366\],
+html.light .bg-emerald-500 .text-white,
+html.light .bg-emerald-600 .text-white,
+html.light .bg-red-500 .text-white,
+html.light .bg-red-600 .text-white,
+html.light .bg-blue-600 .text-white,
+html.light .bg-\[\#25D366\] .text-white {
+  color: #fff !important;
+}
+
+/* Soft light elevation for cards that relied on dark shadows */
+html.light .shadow-lg,
+html.light .shadow-xl,
+html.light .shadow-2xl {
+  --tw-shadow-color: rgb(15 23 42 / 0.12);
+}
+html.light .shadow-black\/40,
+html.light .shadow-black\/30 {
+  --tw-shadow-color: rgb(15 23 42 / 0.12);
+}
+
+html.light input:not([type="checkbox"]):not([type="radio"]),
+html.light select,
+html.light textarea {
+  background-color: var(--bh-input);
+  color: var(--bh-text);
+  border-color: var(--bh-border);
+}
+
+html.light ::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+html.light ::-webkit-scrollbar-track {
+  background: var(--bh-scrollbar-track);
+}
+html.light ::-webkit-scrollbar-thumb {
+  background: var(--bh-scrollbar-thumb);
+  border-radius: 9999px;
+}
+
+html.light .success-loading-bar-track {
+  background-color: rgb(226 232 240 / 0.95);
+}
+
+/* Keep game board intentionally dark in both themes */
+html.light .bh-keep-dark,
+html.light .bh-keep-dark * {
+  --bh-map-slate-950: #020617;
+  --bh-map-slate-900: #0f172a;
+  --bh-map-slate-800: #1e293b;
+  --bh-map-slate-700: #334155;
+  --bh-map-gray-100: #f3f4f6;
+  --bh-map-gray-200: #e5e7eb;
+  --bh-map-gray-300: #d1d5db;
+  --bh-map-gray-400: #9ca3af;
+  --bh-map-gray-500: #6b7280;
+  --bh-map-black: #000000;
+  --bh-map-white-text: #ffffff;
+}
+html.light .bh-keep-dark .bg-slate-950 {
+  background-color: #020617 !important;
+}
+html.light .bh-keep-dark .bg-slate-900 {
+  background-color: #0f172a !important;
+}
+html.light .bh-keep-dark .text-gray-100,
+html.light .bh-keep-dark .text-white {
+  color: #f3f4f6 !important;
 }
 
 @keyframes promoGlowPulse {
@@ -58,7 +397,6 @@ body {
   animation: promoGlowPulse 2s ease-in-out infinite;
 }
 
-/* עמוד success — הבהוב בולט ומהיר לכרטיס קופון ולכפתור שליחת ווטסאפ */
 @keyframes successAttentionPulse {
   0%,
   100% {
@@ -103,7 +441,6 @@ body {
   animation: successWaButtonPulse 0.65s ease-in-out infinite;
 }
 
-/* עמוד success — סרגל טעינה בלתי־מוגבל בזמן המתנה לקופון */
 @keyframes successIndeterminateProgress {
   0% {
     transform: translateX(-100%);
@@ -135,7 +472,6 @@ body {
   animation: successIndeterminateProgress 1.05s ease-in-out infinite;
 }
 
-/* כפתור «הורד אפליקציה» בראש דף הבית — הבהוב בולט */
 @keyframes pwaInstallAttention {
   0%,
   100% {
@@ -157,7 +493,6 @@ body {
   animation: pwaInstallAttention 0.65s ease-in-out infinite;
 }
 
-/* סליידר תמונות בדף הבית — תנועה רציפה ימינה (לולאה עם שכפול רצועה) */
 @keyframes homeSliderMarqueeRight {
   0% {
     transform: translateX(-50%);
@@ -173,7 +508,6 @@ body {
   animation-iteration-count: infinite;
 }
 
-/* באנר הזמנה מוקדמת בדף הבית — הבהוב עדין */
 @keyframes preOrderBannerBlink {
   0%,
   100% {
@@ -192,7 +526,6 @@ body {
   animation: preOrderBannerBlink 1.4s ease-in-out infinite;
 }
 
-/* סטטוס ממתינה לאישור אצל הלקוח — הבהוב עד קבלה/דחייה */
 @keyframes orderPendingStatusBlink {
   0%,
   100% {
@@ -210,6 +543,11 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html.theme-ready body,
+  html.theme-ready body * {
+    transition: none !important;
+  }
+
   .success-coupon-attention,
   .success-wa-btn-attention {
     animation: none;
@@ -247,4 +585,3 @@ body {
     transform: translateX(31%);
   }
 }
-
