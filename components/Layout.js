@@ -65,7 +65,7 @@ export default function Layout({ children }) {
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-bh-grad-from via-bh-grad-via to-bh-grad-to text-bh-text">
-      <header className="sticky top-0 z-30 w-full border-b border-bh-border bg-bh-surface backdrop-blur">
+      <header className="sticky top-0 z-30 w-full border-b border-bh-border bg-bh-header backdrop-blur">
         <div className="relative w-full px-4 py-2 sm:py-2.5">
           <div className="pointer-events-none absolute left-1/2 top-2 z-[40] flex w-max max-w-[calc(100vw-4.5rem)] -translate-x-1/2 justify-center sm:top-2.5">
             <div className="flex w-max max-w-[calc(100vw-4.5rem)] flex-col items-center text-center">

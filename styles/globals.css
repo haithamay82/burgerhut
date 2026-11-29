@@ -9,6 +9,7 @@
   --bh-grad-via: #020617;
   --bh-grad-to: #000000;
   --bh-surface: rgba(0, 0, 0, 0.82);
+  --bh-header: rgba(0, 0, 0, 0.82);
   --bh-card: rgba(15, 23, 42, 0.82);
   --bh-elevated: #020617;
   --bh-input: #020617;
@@ -51,6 +52,7 @@ html.light {
   --bh-grad-via: #f1f5f9;
   --bh-grad-to: #f8fafc;
   --bh-surface: rgba(255, 255, 255, 0.92);
+  --bh-header: #f5efe6;
   --bh-card: #ffffff;
   --bh-elevated: #ffffff;
   --bh-input: #ffffff;

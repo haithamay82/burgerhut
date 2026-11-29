@@ -16,6 +16,7 @@ module.exports = {
         "bh-grad-via": "var(--bh-grad-via)",
         "bh-grad-to": "var(--bh-grad-to)",
         "bh-surface": "var(--bh-surface)",
+        "bh-header": "var(--bh-header)",
         "bh-card": "var(--bh-card)",
         "bh-elevated": "var(--bh-elevated)",
         "bh-input": "var(--bh-input)",
