@@ -51,7 +51,7 @@ export default function HeaderRatingSummary() {
       <button
         type="button"
         onClick={() => setDialogOpen(true)}
-        className="inline-flex max-w-full flex-wrap items-center justify-center gap-x-1 gap-y-0 whitespace-nowrap rounded-md px-1 py-0.5 text-[9px] leading-none text-amber-200/90 underline decoration-amber-400/30 underline-offset-2 transition-colors hover:text-amber-100 hover:decoration-amber-400/60 sm:text-[10px]"
+        className="inline-flex max-w-full flex-wrap items-center justify-center gap-x-1 gap-y-0 whitespace-nowrap rounded-md px-1 py-0.5 text-[9px] leading-none text-primary underline decoration-primary/35 underline-offset-2 transition-colors hover:text-amber-600 hover:decoration-primary/70 sm:text-[10px]"
         dir="rtl"
         aria-label={t("rating.headerOpenList")}
       >

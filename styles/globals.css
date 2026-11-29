@@ -128,35 +128,59 @@ html.theme-ready textarea {
 html.light .bg-black {
   background-color: var(--bh-map-black) !important;
 }
+html.light .bg-black\/95 {
+  background-color: rgb(248 250 252 / 0.98) !important;
+}
+html.light .bg-black\/90 {
+  background-color: rgb(248 250 252 / 0.95) !important;
+}
 html.light .bg-black\/80 {
-  background-color: rgb(248 250 252 / 0.92) !important;
+  background-color: rgb(15 23 42 / 0.45) !important;
 }
 html.light .bg-black\/70 {
-  background-color: rgb(248 250 252 / 0.88) !important;
+  background-color: rgb(15 23 42 / 0.38) !important;
 }
 html.light .bg-black\/60 {
-  background-color: rgb(248 250 252 / 0.82) !important;
+  background-color: rgb(15 23 42 / 0.32) !important;
 }
 html.light .bg-black\/50 {
-  background-color: rgb(248 250 252 / 0.75) !important;
+  background-color: rgb(15 23 42 / 0.28) !important;
 }
 html.light .bg-black\/40 {
   background-color: rgb(15 23 42 / 0.08) !important;
 }
+html.light .bg-black\/35 {
+  background-color: rgb(15 23 42 / 0.12) !important;
+}
+html.light .bg-black\/30 {
+  background-color: rgb(15 23 42 / 0.1) !important;
+}
+html.light .bg-black\/75 {
+  background-color: rgb(15 23 42 / 0.4) !important;
+}
 html.light .bg-slate-950 {
   background-color: var(--bh-map-slate-950) !important;
+}
+html.light .bg-slate-950\/98 {
+  background-color: rgb(248 250 252 / 0.98) !important;
 }
 html.light .bg-slate-950\/95 {
   background-color: rgb(248 250 252 / 0.95) !important;
 }
 html.light .bg-slate-950\/90 {
-  background-color: rgb(248 250 252 / 0.92) !important;
+  background-color: rgb(255 255 255 / 0.94) !important;
 }
 html.light .bg-slate-950\/80 {
   background-color: rgb(255 255 255 / 0.9) !important;
 }
+html.light .bg-slate-950\/70 {
+  background-color: rgb(255 255 255 / 0.88) !important;
+}
 html.light .bg-slate-950\/60 {
   background-color: rgb(255 255 255 / 0.82) !important;
+}
+html.light .bg-slate-950\/55 {
+  background-color: rgb(255 255 255 / 0.8) !important;
 }
 html.light .bg-slate-950\/50 {
   background-color: rgb(255 255 255 / 0.75) !important;
@@ -178,6 +202,9 @@ html.light .bg-slate-900\/70 {
 }
 html.light .bg-slate-900\/60 {
   background-color: rgb(255 255 255 / 0.84) !important;
+}
+html.light .bg-slate-900\/55 {
+  background-color: rgb(255 255 255 / 0.8) !important;
 }
 html.light .bg-slate-900\/50 {
   background-color: rgb(255 255 255 / 0.78) !important;
@@ -292,6 +319,38 @@ html.light .hover\:text-gray-100:hover {
 html.light .placeholder\:text-gray-600::placeholder,
 html.light .placeholder\:text-gray-500::placeholder {
   color: #94a3b8 !important;
+}
+
+/* Pale yellow/amber text is unreadable on white — map to brand orange */
+html.light .text-amber-50,
+html.light .text-amber-100,
+html.light .text-amber-100\/95,
+html.light .text-amber-200,
+html.light .text-amber-200\/90,
+html.light .text-amber-200\/85,
+html.light .text-amber-200\/80,
+html.light .text-amber-300,
+html.light .text-amber-300\/90,
+html.light .text-yellow-100,
+html.light .text-yellow-200,
+html.light .text-yellow-300 {
+  color: #ea580c !important;
+}
+html.light .hover\:text-amber-100:hover,
+html.light .hover\:text-amber-200:hover,
+html.light .hover\:text-amber-300:hover {
+  color: #c2410c !important;
+}
+html.light .decoration-amber-400\/30 {
+  text-decoration-color: rgb(234 88 12 / 0.35) !important;
+}
+html.light .hover\:decoration-amber-400\/60:hover {
+  text-decoration-color: rgb(234 88 12 / 0.65) !important;
+}
+html.light .text-amber-400,
+html.light .text-amber-400\/90,
+html.light .text-amber-400\/70 {
+  color: #f59e0b !important;
 }
 
 /* Generic white text → dark on light surfaces; keep brand/status pills readable */

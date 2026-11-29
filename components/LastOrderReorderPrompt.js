@@ -92,7 +92,7 @@ export default function LastOrderReorderPrompt() {
         ))}
       </ul>
       {order.total != null ? (
-        <p className="mt-2 text-xs font-semibold text-amber-200">
+        <p className="mt-2 text-xs font-semibold text-primary">
           {t("home.reorderTotal").replace(
             "{total}",
             `₪${formatIls(order.total)}`

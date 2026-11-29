@@ -302,7 +302,7 @@ export default function OrderFulfillmentCustomer({
           {t("orderStatus.cancelled")}
         </div>
       ) : err ? (
-        <p className="mt-1 text-xs text-amber-200">{err}</p>
+        <p className="mt-1 text-xs text-primary">{err}</p>
       ) : resolved ? (
         <>
           <div className="mt-2 flex flex-wrap items-center justify-center gap-2">

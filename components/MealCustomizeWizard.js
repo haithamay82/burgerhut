@@ -751,12 +751,12 @@ export default function MealCustomizeWizard({
 
   return (
     <div
-      className="fixed inset-0 z-[200] flex flex-col bg-black/95 text-gray-100 backdrop-blur-sm"
+      className="fixed inset-0 z-[200] flex flex-col bg-bh-bg text-bh-text backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-labelledby="meal-wizard-title"
     >
-      <header className="flex shrink-0 items-start justify-between gap-2 border-b border-slate-800 bg-slate-950/90 px-4 py-3">
+      <header className="flex shrink-0 items-start justify-between gap-2 border-b border-bh-border bg-bh-surface px-4 py-3">
         <div className="min-w-0 flex-1">
           <h2
             id="meal-wizard-title"
@@ -1393,7 +1393,7 @@ export default function MealCustomizeWizard({
       </div>
 
       <div
-        className="shrink-0 border-t border-slate-800/90 bg-slate-950/98 px-4 py-2.5 shadow-[0_-6px_16px_-4px_rgba(0,0,0,0.45)] backdrop-blur-sm supports-[backdrop-filter]:bg-slate-950/90"
+        className="shrink-0 border-t border-bh-border bg-bh-surface px-4 py-2.5 shadow-[0_-6px_16px_-4px_rgba(15,23,42,0.12)] backdrop-blur-sm"
         aria-live="polite"
         aria-atomic="true"
       >
@@ -1412,7 +1412,7 @@ export default function MealCustomizeWizard({
       </div>
       </div>
 
-      <footer className="shrink-0 border-t border-slate-800 bg-slate-950/95 px-4 py-3">
+      <footer className="shrink-0 border-t border-bh-border bg-bh-surface px-4 py-3">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
           <div className="flex items-center justify-center gap-3 sm:justify-start">
             <button
@@ -1466,7 +1466,7 @@ export default function MealCustomizeWizard({
           >
             <h3
               id="meal-validate-title"
-              className="mb-3 text-center text-base font-bold text-amber-200"
+              className="mb-3 text-center text-base font-bold text-primary"
             >
               {t("ui.mealValidateTitle")}
             </h3>

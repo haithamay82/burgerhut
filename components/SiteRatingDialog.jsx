@@ -164,7 +164,7 @@ export default function SiteRatingDialog() {
         />
 
         {err ? (
-          <p className="mb-3 text-center text-xs text-amber-200/90">{err}</p>
+          <p className="mb-3 text-center text-xs text-primary">{err}</p>
         ) : null}
 
         <div className="flex flex-col gap-2">

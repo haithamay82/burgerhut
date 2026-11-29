@@ -214,7 +214,7 @@ export default function StickyCartBar() {
                       </p>
                     ) : null}
                     {item.sellerNotes ? (
-                      <p className="mt-1 text-[11px] text-amber-200/90">
+                      <p className="mt-1 text-[11px] text-primary">
                         {t("ui.sellerNotes")}: {item.sellerNotes}
                       </p>
                     ) : null}

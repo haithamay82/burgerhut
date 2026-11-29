@@ -96,7 +96,7 @@ export default function PwaNotificationPrompt() {
           {t("pwaNotify.systemHint")}
         </p>
         {msg ? (
-          <p className="mb-3 text-center text-xs text-amber-200/90">{msg}</p>
+          <p className="mb-3 text-center text-xs text-primary">{msg}</p>
         ) : null}
         <div className="flex flex-col gap-2">
           <button

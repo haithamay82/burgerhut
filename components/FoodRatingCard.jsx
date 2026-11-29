@@ -170,7 +170,7 @@ export default function FoodRatingCard({
         />
       ) : null}
       {err ? (
-        <p className="mb-2 text-xs text-amber-200/90">{err}</p>
+        <p className="mb-2 text-xs text-primary">{err}</p>
       ) : null}
       <div className="flex flex-col gap-2">
         <button

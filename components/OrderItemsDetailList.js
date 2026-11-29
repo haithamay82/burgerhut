@@ -122,7 +122,7 @@ export default function OrderItemsDetailList({
               </p>
             ) : null}
             {it.sellerNotes ? (
-              <p className="text-[11px] text-amber-200/90">
+              <p className="text-[11px] text-primary">
                 {t("ui.sellerNotes")}: {it.sellerNotes}
               </p>
             ) : null}

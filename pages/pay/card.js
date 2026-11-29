@@ -204,7 +204,7 @@ export default function CardPayPage() {
 
       <section className="card space-y-3 p-3">
         {sessionErr ? (
-          <p className="text-sm text-amber-200/90">{sessionErr}</p>
+          <p className="text-sm text-primary">{sessionErr}</p>
         ) : (
           <>
             <div className="rounded-xl border border-bh-border bg-bh-card p-3">

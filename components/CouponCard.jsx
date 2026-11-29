@@ -38,7 +38,7 @@ export default function CouponCard({ coupon }) {
         <p className="mb-2 text-lg font-extrabold text-emerald-300">
           {t("success.couponTitle")}
         </p>
-        <p className="text-sm font-bold text-amber-200">
+        <p className="text-sm font-bold text-primary">
           {t("success.couponValue").replace(
             "{value}",
             String(Number(coupon.value) || 0)

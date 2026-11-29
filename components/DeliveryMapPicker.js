@@ -333,7 +333,7 @@ export default function DeliveryMapPicker({
             {locating ? labels.locating : labels.useMyLocation}
           </button>
           {locateError ? (
-            <p className="mt-2 text-[11px] leading-snug text-amber-200/90">
+            <p className="mt-2 text-[11px] leading-snug text-primary">
               {locateError}
             </p>
           ) : null}

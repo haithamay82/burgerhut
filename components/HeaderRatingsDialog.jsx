@@ -89,7 +89,7 @@ export default function HeaderRatingsDialog({ open, onClose, average, count }) {
           >
             {t("rating.listTitle")}
           </h2>
-          <p className="mt-1 inline-flex flex-wrap items-center justify-center gap-x-1 text-xs text-amber-200/90">
+          <p className="mt-1 inline-flex flex-wrap items-center justify-center gap-x-1 text-xs text-primary">
             <StarDisplay value={average} size="sm" />
             <span className="font-semibold tabular-nums">{avgText}</span>
             <span className="text-gray-400">·</span>
@@ -129,7 +129,7 @@ export default function HeaderRatingsDialog({ open, onClose, average, count }) {
                     </div>
                     <div className="mb-1 flex items-center gap-1.5">
                       <StarDisplay value={item.stars} size="sm" />
-                      <span className="text-[11px] font-medium text-amber-200/90">
+                      <span className="text-[11px] font-medium text-primary">
                         {t("rating.starsOfFive").replace(
                           "{n}",
                           String(item.stars)
