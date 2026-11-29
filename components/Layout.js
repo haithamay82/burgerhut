@@ -195,7 +195,7 @@ export default function Layout({ children }) {
                 >
                   <span className="inline-flex items-center gap-1.5">
                     <span
-                      className={`h-2 w-2 shrink-0 rounded-full ${
+                      className={`h-2.5 w-2.5 shrink-0 rounded-full sm:h-3 sm:w-3 ${
                         showAsOpen ? "bg-emerald-500" : "bg-red-500"
                       }`}
                       aria-hidden
