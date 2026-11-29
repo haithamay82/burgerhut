@@ -198,7 +198,7 @@ export default function StickyCartBar() {
                       </p>
                     ) : null}
                     {item.mealFriesLabel ? (
-                      <p className="text-[11px] text-emerald-200/90">
+                      <p className="text-[11px] font-medium text-emerald-200/90">
                         {t("wa.mealFries")}: {item.mealFriesLabel}
                         {Number.isFinite(Number(item.mealFriesPrice))
                           ? ` (+₪${formatIls(Number(item.mealFriesPrice))})`
@@ -206,7 +206,7 @@ export default function StickyCartBar() {
                       </p>
                     ) : null}
                     {item.requestedDrinkLabel ? (
-                      <p className="text-[11px] text-sky-200/90">
+                      <p className="text-[11px] font-medium text-sky-200/90">
                         {t("wa.drink")}: {item.requestedDrinkLabel}
                         {Number.isFinite(Number(item.requestedDrinkPrice))
                           ? ` (+₪${formatIls(Number(item.requestedDrinkPrice))})`

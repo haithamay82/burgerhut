@@ -38,6 +38,10 @@
   --bh-map-gray-600: #4b5563;
   --bh-map-black: #000000;
   --bh-map-white-text: #ffffff;
+  --bh-cat-pill-bg: rgba(0, 0, 0, 0.48);
+  --bh-cat-pill-text: #f8fafc;
+  --bh-cat-pill-border: rgba(255, 255, 255, 0.35);
+  --bh-cat-pill-hover-bg: rgba(0, 0, 0, 0.58);
 }
 
 html.light {
@@ -76,6 +80,10 @@ html.light {
   --bh-map-gray-600: #94a3b8;
   --bh-map-black: #f8fafc;
   --bh-map-white-text: #0f172a;
+  --bh-cat-pill-bg: rgba(255, 255, 255, 0.94);
+  --bh-cat-pill-text: #0f172a;
+  --bh-cat-pill-border: rgba(15, 23, 42, 0.18);
+  --bh-cat-pill-hover-bg: #ffffff;
 }
 
 html,
@@ -351,6 +359,33 @@ html.light .text-amber-400,
 html.light .text-amber-400\/90,
 html.light .text-amber-400\/70 {
   color: #f59e0b !important;
+}
+
+/* Pale emerald/sky on white carts & lists */
+html.light .text-emerald-100,
+html.light .text-emerald-100\/95,
+html.light .text-emerald-100\/75,
+html.light .text-emerald-100\/70,
+html.light .text-emerald-200,
+html.light .text-emerald-200\/90,
+html.light .text-emerald-300,
+html.light .text-emerald-300\/90 {
+  color: #047857 !important;
+}
+html.light .text-sky-200,
+html.light .text-sky-200\/90,
+html.light .text-sky-300,
+html.light .text-sky-300\/90 {
+  color: #0369a1 !important;
+}
+
+.bh-cat-pill {
+  border-color: var(--bh-cat-pill-border);
+  background-color: var(--bh-cat-pill-bg);
+  color: var(--bh-cat-pill-text);
+}
+.bh-cat-pill:hover {
+  background-color: var(--bh-cat-pill-hover-bg);
 }
 
 /* Generic white text → dark on light surfaces; keep brand/status pills readable */

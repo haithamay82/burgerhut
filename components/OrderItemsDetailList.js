@@ -106,7 +106,7 @@ export default function OrderItemsDetailList({
               </p>
             ) : null}
             {it.mealFriesLabel ? (
-              <p className="text-[11px] text-emerald-200/90">
+              <p className="text-[11px] font-medium text-emerald-200/90">
                 {t("checkout.mealFriesPrefix")}: {it.mealFriesLabel}
                 {Number.isFinite(Number(it.mealFriesPrice))
                   ? ` (+₪${Number(it.mealFriesPrice).toFixed(0)})`
@@ -114,7 +114,7 @@ export default function OrderItemsDetailList({
               </p>
             ) : null}
             {it.requestedDrinkLabel ? (
-              <p className="text-[11px] text-sky-200/90">
+              <p className="text-[11px] font-medium text-sky-200/90">
                 {t("wa.drink")}: {it.requestedDrinkLabel}
                 {Number.isFinite(Number(it.requestedDrinkPrice))
                   ? ` (+₪${Number(it.requestedDrinkPrice).toFixed(0)})`

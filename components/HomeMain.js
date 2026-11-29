@@ -201,7 +201,7 @@ export default function HomeMain({
                   className={`flex min-h-[2.5rem] w-full items-center justify-center rounded-full border px-1 py-1.5 text-center text-[12px] font-semibold leading-tight shadow-md backdrop-blur-sm transition-colors ${
                     activeCategory === catId
                       ? "border-primary bg-primary text-black shadow-lg ring-2 ring-primary/40"
-                      : "border-white/25 bg-bh-overlay-soft text-bh-text hover:border-white/40 hover:bg-bh-overlay-soft"
+                      : "bh-cat-pill"
                   }`}
                 >
                   {t(`cat.${catId}`)}
@@ -216,7 +216,7 @@ export default function HomeMain({
                   className={`flex min-h-[2.5rem] w-full items-center justify-center rounded-full border px-1 py-1.5 text-center text-[12px] font-semibold leading-tight shadow-md backdrop-blur-sm transition-colors ${
                     activeCategory === "specials"
                       ? "border-primary bg-primary text-black shadow-lg ring-2 ring-primary/40"
-                      : "border-white/25 bg-bh-overlay-soft text-bh-text hover:border-white/40 hover:bg-bh-overlay-soft"
+                      : "bh-cat-pill"
                   }`}
                 >
                   {t("cat.specials")}
@@ -233,7 +233,7 @@ export default function HomeMain({
                 className={`flex min-h-[2.5rem] w-full min-w-0 max-w-[11rem] flex-1 items-center justify-center rounded-full border px-2 py-1.5 text-center text-[12px] font-semibold leading-tight shadow-md backdrop-blur-sm transition-colors sm:min-h-0 sm:w-auto sm:max-w-none sm:flex-none sm:whitespace-nowrap sm:px-4 sm:py-2 sm:text-[16.8px] sm:leading-normal ${
                   activeCategory === cat.id
                     ? "border-primary bg-primary text-black shadow-lg ring-2 ring-primary/40"
-                    : "border-white/25 bg-bh-overlay-soft text-bh-text hover:border-white/40 hover:bg-bh-overlay-soft"
+                    : "bh-cat-pill"
                 }`}
               >
                 {t(`cat.${cat.id}`)}
