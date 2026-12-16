@@ -1,9 +1,17 @@
-const CHEDDAR_ID = "sauce_cheddar";
 const STANDARD_EXTRA = 4;
-const CHEDDAR_PRICE = 8;
+
+/** רטבים במחיר קבוע — לא נכללים ברוטב החינם ולא ב־4₪ לרוטב נוסף */
+export const FIXED_SAUCE_PRICES = {
+  sauce_cheddar: 8,
+  sauce_house_regular_large: 10,
+  sauce_house_spicy_large: 10,
+};
+
+export const FIXED_PRICE_SAUCE_IDS = new Set(Object.keys(FIXED_SAUCE_PRICES));
 
 /**
- * רוטב ראשון שאינו צ'דר — בחינם. כל רוטב סטנדרטי נוסף — 4₪. צ'דר תמיד 8₪.
+ * רוטב ראשון שאינו במחיר קבוע — בחינם. כל רוטב סטנדרטי נוסף — 4₪.
+ * צ'דר תמיד 8₪. רוטב הבית גדול (רגיל / חריף) תמיד 10₪.
  * הסדר הוא סדר הבחירה של הלקוח.
  *
  * @param {string[]} selectedOrder
@@ -15,9 +23,10 @@ export function computeSaucesCharge(selectedOrder) {
   const details = [];
 
   for (const id of selectedOrder) {
-    if (id === CHEDDAR_ID) {
-      total += CHEDDAR_PRICE;
-      details.push({ id, charge: CHEDDAR_PRICE });
+    const fixed = FIXED_SAUCE_PRICES[id];
+    if (fixed != null) {
+      total += fixed;
+      details.push({ id, charge: fixed });
       continue;
     }
     if (!freeStandardUsed) {

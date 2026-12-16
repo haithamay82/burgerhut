@@ -96,7 +96,9 @@ export const KIDS_CRISPY_BREAD_CHOICES = [
 /** תוספות רטבים (מחיר בפועל ב-computeSaucesCharge) */
 export const EXTRA_SAUCES = [
   { id: "sauce_house_regular", image: "/menu/sauce-house-regular.png" },
+  { id: "sauce_house_regular_large", image: "/menu/sauce-house-regular.png" },
   { id: "sauce_house_spicy", image: "/menu/sauce-house-spicy.png" },
+  { id: "sauce_house_spicy_large", image: "/menu/sauce-house-spicy.png" },
   { id: "sauce_bbq", image: "/menu/sauce-bbq.png" },
   { id: "sauce_sweet_chili", image: "/menu/sauce-sweet-chili.png" },
   { id: "sauce_hot_chili", image: "/menu/sauce-hot-chili.png" },

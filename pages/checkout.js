@@ -39,13 +39,13 @@ import {
   defaultLaterReadyTimeLocal,
   scheduledReadyIsoFromLocalTime,
 } from "@/utils/orderFulfillment";
+import { FIXED_PRICE_SAUCE_IDS } from "@/utils/saucePricing";
 
 const DeliveryMapPicker = dynamic(
   () => import("@/components/DeliveryMapPicker"),
   { ssr: false }
 );
 
-const CHEDDAR_SAUCE_ID = "sauce_cheddar";
 const STANDARD_SAUCE_EXTRA_PRICE = 4;
 
 function emptyGeo(overrides = {}) {
@@ -156,7 +156,7 @@ export default function CheckoutPage() {
   /**
    * כלל גלובלי לרוטבים:
    * לכל מנה עיקרית יש זכאות לרוטב סטנדרטי אחד בחינם, גם אם לא נבחר באותה מנה.
-   * צ'דר תמיד בתשלום מלא.
+   * צ'דר ורוטב הבית הגדול תמיד בתשלום מלא.
    * אם תמחור שורת עגלה "גבה יותר" מהכלל הגלובלי — מפחיתים כאן מהסכום הסופי.
    */
   const saucePolicyCreditNis = useMemo(() => {
@@ -173,7 +173,7 @@ export default function CheckoutPage() {
       if (!Array.isArray(item?.extras)) continue;
       for (const ex of item.extras) {
         const exId = String(ex?.id || "");
-        if (!exId || exId === CHEDDAR_SAUCE_ID) continue;
+        if (!exId || FIXED_PRICE_SAUCE_IDS.has(exId)) continue;
         selectedStandardSauceUnits += qty;
         const p = Number(ex?.price);
         if (Number.isFinite(p) && p > 0) {

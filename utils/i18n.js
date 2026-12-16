@@ -316,7 +316,9 @@ const HE = {
   "salad.salad_coleslaw": "סלט קולסלאו",
 
   "sauce.sauce_house_regular": "רוטב הבית רגיל",
+  "sauce.sauce_house_regular_large": "רוטב הבית רגיל גדול",
   "sauce.sauce_house_spicy": "רוטב הבית חריף",
+  "sauce.sauce_house_spicy_large": "רוטב הבית חריף גדול",
   "sauce.sauce_bbq": "ברביקיו",
   "sauce.sauce_sweet_chili": "צ׳ילי מתוק",
   "sauce.sauce_hot_chili": "צ׳ילי חריף",
@@ -330,7 +332,7 @@ const HE = {
   "ui.kidsCrispyBread.small_tortilla": "טורטיה קטנה",
   "ui.kidsCrispyBread.none": "בלי לחם",
   "ui.saucePricingHint":
-    "בחר רוטב אחד ללא עלות. מרוטב שני ₪4 לכל רוטב. רוטב צ׳דר ₪8.",
+    "בחר רוטב אחד ללא עלות. מרוטב שני ₪4 לכל רוטב. רוטב צ׳דר ₪8. רוטב הבית גדול ₪10.",
   "ui.saucePlus": "+₪",
   "ui.saladOutOfStock": "(אזל מהמלאי)",
   "ui.menuPattyRemainingFew": "נותר {n} מנות",
@@ -1676,7 +1678,9 @@ const AR = {
   "salad.salad_coleslaw": "سلطة كول سلو",
 
   "sauce.sauce_house_regular": "صلصة البيت عادية",
+  "sauce.sauce_house_regular_large": "صلصة البيت عادية كبيرة",
   "sauce.sauce_house_spicy": "صلصة البيت حارة",
+  "sauce.sauce_house_spicy_large": "صلصة البيت حارة كبيرة",
   "sauce.sauce_bbq": "باربيكيو",
   "sauce.sauce_sweet_chili": "تشيلي حلو",
   "sauce.sauce_hot_chili": "تشيلي حار",
@@ -1690,7 +1694,7 @@ const AR = {
   "ui.kidsCrispyBread.small_tortilla": "تورتيلا صغيرة",
   "ui.kidsCrispyBread.none": "بدون خبز",
   "ui.saucePricingHint":
-    "اختر صلصة واحدة دون تكلفة. من الصلصة الثانية 4₪ لكل صلصة. صلصة الشيدر 8₪.",
+    "اختر صلصة واحدة دون تكلفة. من الصلصة الثانية 4₪ لكل صلصة. صلصة الشيدر 8₪. صلصة البيت الكبيرة 10₪.",
   "ui.saucePlus": "+₪",
   "ui.saladOutOfStock": "(نفد من المخزون)",
   "ui.menuPattyRemainingFew": "تبقّى {n} وجبات",
