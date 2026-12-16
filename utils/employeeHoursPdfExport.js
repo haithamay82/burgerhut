@@ -44,11 +44,59 @@ function filterMonthEntries(entries, monthKey) {
   return list.filter((e) => String(e.dayKey || "").startsWith(prefix));
 }
 
+function formatMonthLabel(monthKey, locale) {
+  const [y, m] = String(monthKey)
+    .split("-")
+    .map((x) => Number(x));
+  if (!y || !m) return String(monthKey || "");
+  const loc = locale === "ar" ? "ar" : "he-IL";
+  return new Date(Date.UTC(y, m - 1, 1, 12, 0, 0)).toLocaleDateString(loc, {
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+}
+
+function sumRows(rows) {
+  const list = Array.isArray(rows) ? rows : [];
+  return {
+    minutes: list.reduce((s, r) => s + (Number(r.minutes) || 0), 0),
+    cost:
+      Math.round(
+        list.reduce((s, r) => s + (Number(r.costIls) || 0), 0) * 100
+      ) / 100,
+  };
+}
+
+function groupRowsByMonth(rows) {
+  const groups = new Map();
+  for (const row of rows) {
+    const key = String(row.dayKey || "").slice(0, 7);
+    const mk = /^\d{4}-\d{2}$/.test(key) ? key : "—";
+    if (!groups.has(mk)) groups.set(mk, []);
+    groups.get(mk).push(row);
+  }
+  return [...groups.entries()].sort((a, b) =>
+    String(b[0]).localeCompare(String(a[0]))
+  );
+}
+
+/** @param {Array<{ dayKey?: string }>} entries */
+export function employeeHoursPdfMonthKeys(entries) {
+  const keys = new Set();
+  for (const row of Array.isArray(entries) ? entries : []) {
+    const key = String(row?.dayKey || "").slice(0, 7);
+    if (/^\d{4}-\d{2}$/.test(key)) keys.add(key);
+  }
+  return [...keys].sort((a, b) => b.localeCompare(a));
+}
+
 /**
  * @param {{
  *   title: string,
  *   brand?: string,
- *   monthKey: string,
+ *   monthKey?: string,
+ *   scope?: "month" | "all",
  *   locale?: string,
  *   labels: Record<string, string>,
  *   sections: Array<{
@@ -78,6 +126,7 @@ export async function downloadEmployeeHoursPdf(opts) {
     title,
     brand = "Burger Hut",
     monthKey,
+    scope = "month",
     locale = "he",
     labels,
     sections,
@@ -85,29 +134,18 @@ export async function downloadEmployeeHoursPdf(opts) {
   } = opts;
   const L = labels || {};
   const dir = "rtl";
+  const allPeriod = scope === "all";
   const safeSections = Array.isArray(sections) ? sections : [];
 
-  const sectionHtml = safeSections
-    .map((sec) => {
-      const emp = sec.employee || { name: "" };
-      const rows = filterMonthEntries(sec.entries, monthKey).sort((a, b) =>
-        String(a.dayKey).localeCompare(String(b.dayKey))
-      );
-      const monthMinutes =
-        Number(emp.monthMinutes) ||
-        rows.reduce((s, r) => s + (Number(r.minutes) || 0), 0);
-      const monthCost =
-        Number(emp.monthCostIls) ||
-        rows.reduce((s, r) => s + (Number(r.costIls) || 0), 0);
-
-      const bodyRows =
-        rows.length === 0
-          ? `<tr><td colspan="6" style="padding:8px;color:#666;">${escapeHtml(
-              L.empty || ""
-            )}</td></tr>`
-          : rows
-              .map(
-                (r) => `<tr>
+  const tableHtml = (rows) => {
+    const bodyRows =
+      rows.length === 0
+        ? `<tr><td colspan="6" style="padding:8px;color:#666;">${escapeHtml(
+            L.empty || ""
+          )}</td></tr>`
+        : rows
+            .map(
+              (r) => `<tr>
             <td style="padding:6px 8px;border-bottom:1px solid #e5e7eb;">${escapeHtml(
               formatDayLabel(r.dayKey, locale)
             )}</td>
@@ -127,10 +165,60 @@ export async function downloadEmployeeHoursPdf(opts) {
               formatMoney(r.costIls)
             )}</td>
           </tr>`
-              )
-              .join("");
+            )
+            .join("");
+    return `<table style="width:100%;border-collapse:collapse;font-size:11px;text-align:right;">
+          <thead>
+            <tr style="background:#f3f4f6;color:#374151;">
+              <th style="padding:7px 8px;font-weight:700;">${escapeHtml(L.colDate)}</th>
+              <th style="padding:7px 8px;font-weight:700;">${escapeHtml(L.colStart)}</th>
+              <th style="padding:7px 8px;font-weight:700;">${escapeHtml(L.colEnd)}</th>
+              <th style="padding:7px 8px;font-weight:700;">${escapeHtml(L.colTotal)}</th>
+              <th style="padding:7px 8px;font-weight:700;">${escapeHtml(L.colRate)}</th>
+              <th style="padding:7px 8px;font-weight:700;">${escapeHtml(L.colCost)}</th>
+            </tr>
+          </thead>
+          <tbody>${bodyRows}</tbody>
+        </table>`;
+  };
 
-      return `<section style="margin-bottom:28px;page-break-inside:avoid;">
+  const sectionHtml = safeSections
+    .map((sec) => {
+      const emp = sec.employee || { name: "" };
+      const source = allPeriod
+        ? [...(sec.entries || [])]
+        : filterMonthEntries(sec.entries, monthKey);
+      const rows = source.sort((a, b) =>
+        String(a.dayKey).localeCompare(String(b.dayKey))
+      );
+      const totals = sumRows(rows);
+      const hoursLabel = allPeriod ? L.periodHours || L.monthHours : L.monthHours;
+      const costLabel = allPeriod ? L.periodCost || L.monthCost : L.monthCost;
+      const detailHtml = allPeriod
+        ? groupRowsByMonth(rows)
+            .map(([mk, monthRows]) => {
+              const monthTotals = sumRows(monthRows);
+              const sorted = [...monthRows].sort((a, b) =>
+                String(a.dayKey).localeCompare(String(b.dayKey))
+              );
+              return `<div style="margin-top:14px;">
+                <h3 style="margin:0 0 4px;font-size:13px;color:#111;">${escapeHtml(
+                  formatMonthLabel(mk, locale)
+                )}</h3>
+                <p style="margin:0 0 6px;font-size:12px;color:#333;">${escapeHtml(
+                  L.monthCost || ""
+                )}: <strong>${escapeHtml(
+                  formatMoney(monthTotals.cost)
+                )}</strong> · ${escapeHtml(
+                  formatDuration(monthTotals.minutes, L.duration)
+                )}</p>
+                ${tableHtml(sorted)}
+              </div>`;
+            })
+            .join("")
+        : tableHtml(rows);
+
+      return `<section style="margin-bottom:28px;">
         <h2 style="margin:0 0 10px;font-size:16px;color:#111;">${escapeHtml(
           emp.name || ""
         )}</h2>
@@ -138,11 +226,11 @@ export async function downloadEmployeeHoursPdf(opts) {
           <div>${escapeHtml(L.hourRate)}: <strong>${escapeHtml(
             formatMoney(emp.currentRateIls)
           )}</strong></div>
-          <div>${escapeHtml(L.monthHours)}: <strong>${escapeHtml(
-            formatDuration(monthMinutes, L.duration)
+          <div>${escapeHtml(hoursLabel)}: <strong>${escapeHtml(
+            formatDuration(totals.minutes, L.duration)
           )}</strong></div>
-          <div>${escapeHtml(L.monthCost)}: <strong>${escapeHtml(
-            formatMoney(monthCost)
+          <div>${escapeHtml(costLabel)}: <strong>${escapeHtml(
+            formatMoney(totals.cost)
           )}</strong></div>
           <div>${escapeHtml(L.totalEarned)}: <strong>${escapeHtml(
             formatMoney(emp.totalEarnedIls)
@@ -154,31 +242,7 @@ export async function downloadEmployeeHoursPdf(opts) {
             formatMoney(emp.balanceIls)
           )}</strong></div>
         </div>
-        <table style="width:100%;border-collapse:collapse;font-size:11px;text-align:right;">
-          <thead>
-            <tr style="background:#f3f4f6;color:#374151;">
-              <th style="padding:7px 8px;font-weight:700;">${escapeHtml(
-                L.colDate
-              )}</th>
-              <th style="padding:7px 8px;font-weight:700;">${escapeHtml(
-                L.colStart
-              )}</th>
-              <th style="padding:7px 8px;font-weight:700;">${escapeHtml(
-                L.colEnd
-              )}</th>
-              <th style="padding:7px 8px;font-weight:700;">${escapeHtml(
-                L.colTotal
-              )}</th>
-              <th style="padding:7px 8px;font-weight:700;">${escapeHtml(
-                L.colRate
-              )}</th>
-              <th style="padding:7px 8px;font-weight:700;">${escapeHtml(
-                L.colCost
-              )}</th>
-            </tr>
-          </thead>
-          <tbody>${bodyRows}</tbody>
-        </table>
+        ${detailHtml || `<p style="color:#666;">${escapeHtml(L.empty || "")}</p>`}
       </section>`;
     })
     .join("");
@@ -194,8 +258,10 @@ export async function downloadEmployeeHoursPdf(opts) {
       )}</div>
       <h1 style="margin:0;font-size:22px;color:#111;">${escapeHtml(title)}</h1>
       <div style="margin-top:6px;font-size:13px;color:#444;">${escapeHtml(
-        L.monthLabel || ""
-      )}${monthKey ? `: ${escapeHtml(monthKey)}` : ""}</div>
+        allPeriod
+          ? L.allPeriod || ""
+          : `${L.monthLabel || ""}: ${formatMonthLabel(monthKey, locale)}`
+      )}</div>
     </div>
     ${sectionHtml || `<p style="color:#666;">${escapeHtml(L.empty || "")}</p>`}
   `;
@@ -248,6 +314,9 @@ export async function downloadEmployeeHoursPdf(opts) {
 export function employeeHoursPdfLabels(t) {
   return {
     monthLabel: t("workHours.pdfMonthLabel"),
+    allPeriod: t("workHours.pdfAllPeriod"),
+    periodHours: t("workHours.periodHoursLabel"),
+    periodCost: t("workHours.periodCostLabel"),
     hourRate: t("workHours.hourRateLabel"),
     monthHours: t("workHours.monthTotalLabel"),
     monthCost: t("workHours.monthCostLabel"),

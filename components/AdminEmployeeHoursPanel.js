@@ -11,6 +11,7 @@ function editDraftKey(employeeId, dayKey) {
 import {
   downloadEmployeeHoursPdf,
   employeeHoursPdfLabels,
+  employeeHoursPdfMonthKeys,
 } from "@/utils/employeeHoursPdfExport";
 
 function formatDuration(minutes, t) {
@@ -89,6 +90,7 @@ export default function AdminEmployeeHoursPanel({ secret, locale, t }) {
   const [paidDrafts, setPaidDrafts] = useState({});
   const [selectedId, setSelectedId] = useState("");
   const [exportBusy, setExportBusy] = useState("");
+  const [pdfRange, setPdfRange] = useState("");
 
   const applyPayload = useCallback((d) => {
     const list = Array.isArray(d.entries) ? d.entries : [];
@@ -252,6 +254,14 @@ export default function AdminEmployeeHoursPanel({ secret, locale, t }) {
     ? entries.filter((e) => e.employeeId === selected.id)
     : entries;
 
+  const pdfMonthOptions = employeeHoursPdfMonthKeys(entries);
+  const pdfRangeValue =
+    pdfRange === "all" || pdfMonthOptions.includes(pdfRange)
+      ? pdfRange
+      : monthKey && pdfMonthOptions.includes(monthKey)
+        ? monthKey
+        : pdfMonthOptions[0] || "all";
+
   const exportPdf = async (mode) => {
     if (exportBusy) return;
     const labels = employeeHoursPdfLabels(t);
@@ -273,6 +283,7 @@ export default function AdminEmployeeHoursPanel({ secret, locale, t }) {
       setMsg(t("workHours.empty"));
       return;
     }
+    const allPeriod = pdfRangeValue === "all";
     setExportBusy(mode);
     setMsg("");
     try {
@@ -280,13 +291,15 @@ export default function AdminEmployeeHoursPanel({ secret, locale, t }) {
         mode === "all"
           ? "all"
           : String(selected?.name || "employee").replace(/\s+/g, "-");
+      const rangePart = allPeriod ? "all-period" : pdfRangeValue || "month";
       await downloadEmployeeHoursPdf({
         title: t("workHours.pdfTitle"),
-        monthKey,
+        monthKey: allPeriod ? "" : pdfRangeValue,
+        scope: allPeriod ? "all" : "month",
         locale,
         labels,
         sections,
-        fileName: `burger-hut-hours-${monthKey || "month"}-${namePart}.pdf`,
+        fileName: `burger-hut-hours-${rangePart}-${namePart}.pdf`,
       });
     } catch {
       setMsg(t("workHours.errExportPdf"));
@@ -311,7 +324,22 @@ export default function AdminEmployeeHoursPanel({ secret, locale, t }) {
             {formatMoney(monthCostIls)}
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-end gap-2">
+          <label className="text-[11px] text-gray-400">
+            {t("workHours.pdfRangeLabel")}
+            <select
+              value={pdfRangeValue}
+              onChange={(e) => setPdfRange(e.target.value)}
+              className="mt-1 block rounded-lg border border-slate-600 bg-slate-900 px-2 py-1.5 text-xs font-semibold text-gray-100 outline-none focus:border-primary"
+            >
+              {pdfMonthOptions.map((mk) => (
+                <option key={mk} value={mk}>
+                  {formatMonthLabel(mk, locale)}
+                </option>
+              ))}
+              <option value="all">{t("workHours.pdfAllPeriod")}</option>
+            </select>
+          </label>
           <button
             type="button"
             onClick={() => void exportPdf("selected")}

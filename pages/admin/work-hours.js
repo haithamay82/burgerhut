@@ -19,7 +19,21 @@ import {
 import {
   downloadEmployeeHoursPdf,
   employeeHoursPdfLabels,
+  employeeHoursPdfMonthKeys,
 } from "@/utils/employeeHoursPdfExport";
+
+function formatMonthLabel(monthKey, locale) {
+  const [y, m] = String(monthKey)
+    .split("-")
+    .map((x) => Number(x));
+  if (!y || !m) return monthKey;
+  const loc = locale === "ar" ? "ar" : "he-IL";
+  return new Date(Date.UTC(y, m - 1, 1, 12, 0, 0)).toLocaleDateString(loc, {
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+}
 
 function formatDayLabel(dayKey, locale) {
   const [y, m, d] = String(dayKey)
@@ -80,6 +94,7 @@ export default function EmployeeWorkHoursPage() {
   const [start, setStart] = useState("");
   const [end, setEnd] = useState("");
   const [exportBusy, setExportBusy] = useState(false);
+  const [pdfRange, setPdfRange] = useState("");
 
   const todayEntry = useMemo(
     () => entries.find((e) => e.dayKey === todayKey) || null,
@@ -293,15 +308,26 @@ export default function EmployeeWorkHoursPage() {
     !isOvernightEndPastLimit(start, end) &&
     !isEndTimeInTheFuture(start, end);
 
+  const pdfMonthOptions = employeeHoursPdfMonthKeys(entries);
+  const pdfRangeValue =
+    pdfRange === "all" || pdfMonthOptions.includes(pdfRange)
+      ? pdfRange
+      : monthKey && pdfMonthOptions.includes(monthKey)
+        ? monthKey
+        : pdfMonthOptions[0] || "all";
+
   const exportPdf = async () => {
     if (exportBusy || !authed) return;
+    const allPeriod = pdfRangeValue === "all";
     setExportBusy(true);
     setError("");
     try {
       const namePart = String(employeeName || "employee").replace(/\s+/g, "-");
+      const rangePart = allPeriod ? "all-period" : pdfRangeValue || "month";
       await downloadEmployeeHoursPdf({
         title: t("workHours.pdfTitle"),
-        monthKey,
+        monthKey: allPeriod ? "" : pdfRangeValue,
+        scope: allPeriod ? "all" : "month",
         locale,
         labels: employeeHoursPdfLabels(t),
         sections: [
@@ -318,7 +344,7 @@ export default function EmployeeWorkHoursPage() {
             entries,
           },
         ],
-        fileName: `burger-hut-hours-${monthKey || "month"}-${namePart}.pdf`,
+        fileName: `burger-hut-hours-${rangePart}-${namePart}.pdf`,
       });
     } catch {
       setError(t("workHours.errExportPdf"));
@@ -501,16 +527,33 @@ export default function EmployeeWorkHoursPage() {
                       {formatMoney(monthCostIls)}
                     </p>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => void exportPdf()}
-                    disabled={exportBusy}
-                    className="rounded-lg border border-primary/40 bg-primary/10 px-3 py-1.5 text-xs font-semibold text-primary hover:bg-primary/20 disabled:opacity-50"
-                  >
-                    {exportBusy
-                      ? t("workHours.exportPdfBusy")
-                      : t("workHours.exportPdf")}
-                  </button>
+                  <div className="flex flex-wrap items-end gap-2">
+                    <label className="text-[11px] text-gray-400">
+                      {t("workHours.pdfRangeLabel")}
+                      <select
+                        value={pdfRangeValue}
+                        onChange={(e) => setPdfRange(e.target.value)}
+                        className="mt-1 block rounded-lg border border-slate-600 bg-slate-900 px-2 py-1.5 text-xs font-semibold text-gray-100 outline-none focus:border-primary"
+                      >
+                        {pdfMonthOptions.map((mk) => (
+                          <option key={mk} value={mk}>
+                            {formatMonthLabel(mk, locale)}
+                          </option>
+                        ))}
+                        <option value="all">{t("workHours.pdfAllPeriod")}</option>
+                      </select>
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => void exportPdf()}
+                      disabled={exportBusy}
+                      className="rounded-lg border border-primary/40 bg-primary/10 px-3 py-1.5 text-xs font-semibold text-primary hover:bg-primary/20 disabled:opacity-50"
+                    >
+                      {exportBusy
+                        ? t("workHours.exportPdfBusy")
+                        : t("workHours.exportPdf")}
+                    </button>
+                  </div>
                 </div>
                 <div className="mt-3 grid gap-1 text-xs text-gray-300 sm:grid-cols-2">
                   <p>
