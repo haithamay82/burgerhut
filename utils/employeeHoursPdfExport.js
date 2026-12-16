@@ -218,6 +218,18 @@ export async function downloadEmployeeHoursPdf(opts) {
             .join("")
         : tableHtml(rows);
 
+      const periodFinance = allPeriod
+        ? `<div>${escapeHtml(L.totalEarned)}: <strong>${escapeHtml(
+            formatMoney(emp.totalEarnedIls)
+          )}</strong></div>
+          <div>${escapeHtml(L.paid)}: <strong>${escapeHtml(
+            formatMoney(emp.paidTotalIls)
+          )}</strong></div>
+          <div>${escapeHtml(L.balance)}: <strong>${escapeHtml(
+            formatMoney(emp.balanceIls)
+          )}</strong></div>`
+        : "";
+
       return `<section style="margin-bottom:28px;">
         <h2 style="margin:0 0 10px;font-size:16px;color:#111;">${escapeHtml(
           emp.name || ""
@@ -232,15 +244,7 @@ export async function downloadEmployeeHoursPdf(opts) {
           <div>${escapeHtml(costLabel)}: <strong>${escapeHtml(
             formatMoney(totals.cost)
           )}</strong></div>
-          <div>${escapeHtml(L.totalEarned)}: <strong>${escapeHtml(
-            formatMoney(emp.totalEarnedIls)
-          )}</strong></div>
-          <div>${escapeHtml(L.paid)}: <strong>${escapeHtml(
-            formatMoney(emp.paidTotalIls)
-          )}</strong></div>
-          <div>${escapeHtml(L.balance)}: <strong>${escapeHtml(
-            formatMoney(emp.balanceIls)
-          )}</strong></div>
+          ${periodFinance}
         </div>
         ${detailHtml || `<p style="color:#666;">${escapeHtml(L.empty || "")}</p>`}
       </section>`;
