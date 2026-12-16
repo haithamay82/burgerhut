@@ -121,31 +121,26 @@ export function employeeHoursPdfMonthKeys(entries) {
  *   fileName?: string,
  * }} opts
  */
-export async function downloadEmployeeHoursPdf(opts) {
-  const {
-    title,
-    brand = "Burger Hut",
-    monthKey,
-    scope = "month",
-    locale = "he",
-    labels,
-    sections,
-    fileName,
-  } = opts;
-  const L = labels || {};
-  const dir = "rtl";
-  const allPeriod = scope === "all";
-  const safeSections = Array.isArray(sections) ? sections : [];
+const PAGE_WIDTH = 794;
+const ROWS_PER_PAGE = 16;
 
-  const tableHtml = (rows) => {
-    const bodyRows =
-      rows.length === 0
-        ? `<tr><td colspan="6" style="padding:8px;color:#666;">${escapeHtml(
-            L.empty || ""
-          )}</td></tr>`
-        : rows
-            .map(
-              (r) => `<tr>
+function chunkRows(rows, size) {
+  const list = Array.isArray(rows) ? rows : [];
+  if (!list.length) return [[]];
+  const pages = [];
+  for (let i = 0; i < list.length; i += size) pages.push(list.slice(i, i + size));
+  return pages;
+}
+
+function tableHtml(rows, locale, L) {
+  const bodyRows =
+    rows.length === 0
+      ? `<tr><td colspan="6" style="padding:8px;color:#666;">${escapeHtml(
+          L.empty || ""
+        )}</td></tr>`
+      : rows
+          .map(
+            (r) => `<tr>
             <td style="padding:6px 8px;border-bottom:1px solid #e5e7eb;">${escapeHtml(
               formatDayLabel(r.dayKey, locale)
             )}</td>
@@ -165,9 +160,9 @@ export async function downloadEmployeeHoursPdf(opts) {
               formatMoney(r.costIls)
             )}</td>
           </tr>`
-            )
-            .join("");
-    return `<table style="width:100%;border-collapse:collapse;font-size:11px;text-align:right;">
+          )
+          .join("");
+  return `<table style="width:100%;border-collapse:collapse;font-size:11px;text-align:right;">
           <thead>
             <tr style="background:#f3f4f6;color:#374151;">
               <th style="padding:7px 8px;font-weight:700;">${escapeHtml(L.colDate)}</th>
@@ -180,61 +175,21 @@ export async function downloadEmployeeHoursPdf(opts) {
           </thead>
           <tbody>${bodyRows}</tbody>
         </table>`;
-  };
+}
 
-  const sectionHtml = safeSections
-    .map((sec) => {
-      const emp = sec.employee || { name: "" };
-      const source = allPeriod
-        ? [...(sec.entries || [])]
-        : filterMonthEntries(sec.entries, monthKey);
-      const rows = source.sort((a, b) =>
-        String(a.dayKey).localeCompare(String(b.dayKey))
-      );
-      const totals = sumRows(rows);
-      const hoursLabel = allPeriod ? L.periodHours || L.monthHours : L.monthHours;
-      const costLabel = allPeriod ? L.periodCost || L.monthCost : L.monthCost;
-      const detailHtml = allPeriod
-        ? groupRowsByMonth(rows)
-            .map(([mk, monthRows]) => {
-              const monthTotals = sumRows(monthRows);
-              const sorted = [...monthRows].sort((a, b) =>
-                String(a.dayKey).localeCompare(String(b.dayKey))
-              );
-              return `<div style="margin-top:14px;">
-                <h3 style="margin:0 0 4px;font-size:13px;color:#111;">${escapeHtml(
-                  formatMonthLabel(mk, locale)
-                )}</h3>
-                <p style="margin:0 0 6px;font-size:12px;color:#333;">${escapeHtml(
-                  L.monthCost || ""
-                )}: <strong>${escapeHtml(
-                  formatMoney(monthTotals.cost)
-                )}</strong> · ${escapeHtml(
-                  formatDuration(monthTotals.minutes, L.duration)
-                )}</p>
-                ${tableHtml(sorted)}
-              </div>`;
-            })
-            .join("")
-        : tableHtml(rows);
-
-      const periodFinance = allPeriod
-        ? `<div>${escapeHtml(L.totalEarned)}: <strong>${escapeHtml(
-            formatMoney(emp.totalEarnedIls)
-          )}</strong></div>
+function summaryGridHtml({ L, hoursLabel, costLabel, totals, emp, allPeriod }) {
+  const periodFinance = allPeriod
+    ? `<div>${escapeHtml(L.totalEarned)}: <strong>${escapeHtml(
+        formatMoney(emp.totalEarnedIls)
+      )}</strong></div>
           <div>${escapeHtml(L.paid)}: <strong>${escapeHtml(
-            formatMoney(emp.paidTotalIls)
-          )}</strong></div>
+        formatMoney(emp.paidTotalIls)
+      )}</strong></div>
           <div>${escapeHtml(L.balance)}: <strong>${escapeHtml(
-            formatMoney(emp.balanceIls)
-          )}</strong></div>`
-        : "";
-
-      return `<section style="margin-bottom:28px;">
-        <h2 style="margin:0 0 10px;font-size:16px;color:#111;">${escapeHtml(
-          emp.name || ""
-        )}</h2>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px 16px;margin-bottom:12px;font-size:12px;color:#333;">
+        formatMoney(emp.balanceIls)
+      )}</strong></div>`
+    : "";
+  return `<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px 16px;margin-bottom:12px;font-size:12px;color:#333;">
           <div>${escapeHtml(L.hourRate)}: <strong>${escapeHtml(
             formatMoney(emp.currentRateIls)
           )}</strong></div>
@@ -245,73 +200,166 @@ export async function downloadEmployeeHoursPdf(opts) {
             formatMoney(totals.cost)
           )}</strong></div>
           ${periodFinance}
-        </div>
-        ${detailHtml || `<p style="color:#666;">${escapeHtml(L.empty || "")}</p>`}
-      </section>`;
-    })
-    .join("");
+        </div>`;
+}
 
-  const root = document.createElement("div");
-  root.setAttribute("dir", dir);
-  root.style.cssText =
-    "position:fixed;left:-10000px;top:0;width:794px;background:#fff;color:#111;padding:28px 32px;box-sizing:border-box;font-family:Arial,Helvetica,sans-serif;";
-  root.innerHTML = `
-    <div style="border-bottom:2px solid #111;padding-bottom:12px;margin-bottom:20px;">
-      <div style="font-size:11px;letter-spacing:0.04em;color:#666;margin-bottom:4px;">${escapeHtml(
-        brand
-      )}</div>
-      <h1 style="margin:0;font-size:22px;color:#111;">${escapeHtml(title)}</h1>
-      <div style="margin-top:6px;font-size:13px;color:#444;">${escapeHtml(
-        allPeriod
-          ? L.allPeriod || ""
-          : `${L.monthLabel || ""}: ${formatMonthLabel(monthKey, locale)}`
-      )}</div>
-    </div>
-    ${sectionHtml || `<p style="color:#666;">${escapeHtml(L.empty || "")}</p>`}
-  `;
-
-  document.body.appendChild(root);
+async function captureReportPage(html) {
+  const host = document.createElement("div");
+  host.setAttribute("dir", "rtl");
+  host.style.cssText = [
+    "position:fixed",
+    "left:0",
+    "top:0",
+    `width:${PAGE_WIDTH}px`,
+    "background:#ffffff",
+    "color:#111",
+    "padding:28px 32px",
+    "box-sizing:border-box",
+    "font-family:Arial,Helvetica,sans-serif",
+    "z-index:2147483646",
+  ].join(";");
+  host.innerHTML = html;
+  document.body.appendChild(host);
   try {
-    const canvas = await html2canvas(root, {
+    const height = Math.max(1, Math.ceil(host.scrollHeight));
+    return await html2canvas(host, {
       scale: 2,
       useCORS: true,
       allowTaint: true,
       backgroundColor: "#ffffff",
       logging: false,
-      width: 794,
-      windowWidth: 794,
+      width: PAGE_WIDTH,
+      height,
+      windowWidth: PAGE_WIDTH,
+      windowHeight: height,
+      scrollX: 0,
+      scrollY: 0,
+      x: 0,
+      y: 0,
     });
-    const { jsPDF } = await import("jspdf");
+  } finally {
+    host.remove();
+  }
+}
+
+export async function downloadEmployeeHoursPdf(opts) {
+  const {
+    title,
+    brand = "Burger Hut",
+    monthKey,
+    scope = "month",
+    locale = "he",
+    labels,
+    sections,
+    fileName,
+  } = opts;
+  const L = labels || {};
+  const allPeriod = scope === "all";
+  const safeSections = Array.isArray(sections) ? sections : [];
+  const rangeLine = allPeriod
+    ? L.allPeriod || ""
+    : `${L.monthLabel || ""}: ${formatMonthLabel(monthKey, locale)}`;
+  const hoursLabel = allPeriod ? L.periodHours || L.monthHours : L.monthHours;
+  const costLabel = allPeriod ? L.periodCost || L.monthCost : L.monthCost;
+
+  const pageHead = (employeeName) => `
+    <div style="border-bottom:2px solid #111;padding-bottom:10px;margin-bottom:14px;">
+      <div style="font-size:11px;letter-spacing:0.04em;color:#666;margin-bottom:4px;">${escapeHtml(
+        brand
+      )}</div>
+      <h1 style="margin:0;font-size:20px;color:#111;">${escapeHtml(title || "")}</h1>
+      <div style="margin-top:4px;font-size:13px;color:#444;">${escapeHtml(rangeLine)}</div>
+    </div>
+    <h2 style="margin:0 0 8px;font-size:16px;color:#111;">${escapeHtml(
+      employeeName || ""
+    )}</h2>`;
+
+  const pages = [];
+  for (const sec of safeSections) {
+    const emp = sec.employee || { name: "" };
+    const source = allPeriod
+      ? [...(sec.entries || [])]
+      : filterMonthEntries(sec.entries, monthKey);
+    const rows = source.sort((a, b) =>
+      String(a.dayKey).localeCompare(String(b.dayKey))
+    );
+    const totals = sumRows(rows);
+    const summary = summaryGridHtml({
+      L,
+      hoursLabel,
+      costLabel,
+      totals,
+      emp,
+      allPeriod,
+    });
+
+    const blocks = allPeriod
+      ? groupRowsByMonth(rows).map(([mk, monthRows], index) => {
+          const monthTotals = sumRows(monthRows);
+          const sorted = [...monthRows].sort((a, b) =>
+            String(a.dayKey).localeCompare(String(b.dayKey))
+          );
+          const heading = `<div style="margin-top:${index === 0 ? 0 : 8}px;">
+              <h3 style="margin:0 0 4px;font-size:13px;color:#111;">${escapeHtml(
+                formatMonthLabel(mk, locale)
+              )}</h3>
+              <p style="margin:0 0 6px;font-size:12px;color:#333;">${escapeHtml(
+                L.monthCost || ""
+              )}: <strong>${escapeHtml(
+                formatMoney(monthTotals.cost)
+              )}</strong> · ${escapeHtml(
+                formatDuration(monthTotals.minutes, L.duration)
+              )}</p>
+            </div>`;
+          return {
+            extra: `${index === 0 ? summary : ""}${heading}`,
+            cont: heading,
+            rows: sorted,
+          };
+        })
+      : [{ extra: summary, cont: "", rows }];
+
+    const printable = blocks.length
+      ? blocks
+      : [{ extra: summary, rows: [] }];
+
+    printable.forEach((block) => {
+      chunkRows(block.rows, ROWS_PER_PAGE).forEach((chunk, index) => {
+        const extra = index === 0 ? block.extra : block.cont || "";
+        const table =
+          chunk.length || index === 0
+            ? tableHtml(chunk, locale, L)
+            : "";
+        pages.push(`${pageHead(emp.name)}${extra}${table}`);
+      });
+    });
+  }
+
+  if (!pages.length) {
+    pages.push(
+      `${pageHead("")}<p style="color:#666;">${escapeHtml(L.empty || "")}</p>`
+    );
+  }
+
+  const { jsPDF } = await import("jspdf");
+  const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+  for (let i = 0; i < pages.length; i += 1) {
+    if (i > 0) pdf.addPage();
+    const canvas = await captureReportPage(pages[i]);
     const imgData = canvas.toDataURL("image/png");
-    const pdf = new jsPDF({
-      orientation: "portrait",
-      unit: "mm",
-      format: "a4",
-    });
     const pageW = pdf.internal.pageSize.getWidth();
     const pageH = pdf.internal.pageSize.getHeight();
-    const imgW = pageW;
-    const imgH = (canvas.height * imgW) / canvas.width;
-    let heightLeft = imgH;
-    let position = 0;
-    pdf.addImage(imgData, "PNG", 0, position, imgW, imgH);
-    heightLeft -= pageH;
-    while (heightLeft > 0) {
-      position = heightLeft - imgH;
-      pdf.addPage();
-      pdf.addImage(imgData, "PNG", 0, position, imgW, imgH);
-      heightLeft -= pageH;
-    }
-    const safeName =
-      fileName ||
-      `burger-hut-hours-${monthKey || "report"}.pdf`.replace(
-        /[^\w.\u0590-\u05FF\u0600-\u06FF-]+/g,
-        "_"
-      );
-    pdf.save(safeName);
-  } finally {
-    root.remove();
+    const imgH = (canvas.height * pageW) / canvas.width;
+    const fit = imgH > pageH ? pageH / imgH : 1;
+    pdf.addImage(imgData, "PNG", 0, 0, pageW * fit, imgH * fit);
   }
+  const safeName =
+    fileName ||
+    `burger-hut-hours-${monthKey || "report"}.pdf`.replace(
+      /[^\w.\u0590-\u05FF\u0600-\u06FF-]+/g,
+      "_"
+    );
+  pdf.save(safeName);
 }
 
 /** Build labels object from i18n `t`. */

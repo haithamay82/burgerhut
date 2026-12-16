@@ -264,34 +264,55 @@ export default function AdminEmployeeHoursPanel({ secret, locale, t }) {
 
   const exportPdf = async (mode) => {
     if (exportBusy) return;
+    const s = String(secret || "").trim();
+    if (!s) return;
     const labels = employeeHoursPdfLabels(t);
-    const sections =
-      mode === "all"
-        ? employees.map((emp) => ({
-            employee: emp,
-            entries: entries.filter((e) => e.employeeId === emp.id),
-          }))
-        : selected
-          ? [
-              {
-                employee: selected,
-                entries: selectedEntries,
-              },
-            ]
-          : [];
-    if (!sections.length) {
-      setMsg(t("workHours.empty"));
-      return;
-    }
     const allPeriod = pdfRangeValue === "all";
     setExportBusy(mode);
     setMsg("");
     try {
+      const r = await fetch(`/api/employee-hours?_=${Date.now()}`, {
+        headers: { "x-admin-secret": s },
+        cache: "no-store",
+      });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) {
+        setMsg(
+          d.error === "forbidden" || d.error === "unauthorized"
+            ? t("admin.errAuth")
+            : t("workHours.errLoad")
+        );
+        return;
+      }
+      applyPayload(d);
+      const emps = Array.isArray(d.employees) ? d.employees : [];
+      const list = Array.isArray(d.entries) ? d.entries : [];
+      const current =
+        emps.find((e) => e.id === selectedId) || emps[0] || null;
+      const sections =
+        mode === "all"
+          ? emps.map((emp) => ({
+              employee: emp,
+              entries: list.filter((e) => e.employeeId === emp.id),
+            }))
+          : current
+            ? [
+                {
+                  employee: current,
+                  entries: list.filter((e) => e.employeeId === current.id),
+                },
+              ]
+            : [];
+      if (!sections.length) {
+        setMsg(t("workHours.empty"));
+        return;
+      }
       const namePart =
         mode === "all"
           ? "all"
-          : String(selected?.name || "employee").replace(/\s+/g, "-");
+          : String(current?.name || "employee").replace(/\s+/g, "-");
       const rangePart = allPeriod ? "all-period" : pdfRangeValue || "month";
+      const stamp = new Date().toISOString().replace(/[:.]/g, "-");
       await downloadEmployeeHoursPdf({
         title: t("workHours.pdfTitle"),
         monthKey: allPeriod ? "" : pdfRangeValue,
@@ -299,7 +320,7 @@ export default function AdminEmployeeHoursPanel({ secret, locale, t }) {
         locale,
         labels,
         sections,
-        fileName: `burger-hut-hours-${rangePart}-${namePart}.pdf`,
+        fileName: `burger-hut-hours-${rangePart}-${namePart}-${stamp}.pdf`,
       });
     } catch {
       setMsg(t("workHours.errExportPdf"));

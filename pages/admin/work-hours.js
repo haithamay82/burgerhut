@@ -318,12 +318,30 @@ export default function EmployeeWorkHoursPage() {
 
   const exportPdf = async () => {
     if (exportBusy || !authed) return;
+    const s = String(secret || "").trim();
+    if (!s) return;
     const allPeriod = pdfRangeValue === "all";
     setExportBusy(true);
     setError("");
     try {
-      const namePart = String(employeeName || "employee").replace(/\s+/g, "-");
+      const r = await fetch(`/api/employee-hours?_=${Date.now()}`, {
+        headers: { "x-employee-hours-secret": s },
+        cache: "no-store",
+      });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) {
+        setError(mapAuthError(d.error, t));
+        return;
+      }
+      applyPayload(d);
+      const emp = d.employee || {};
+      const list = Array.isArray(d.entries) ? d.entries : [];
+      const namePart = String(emp.name || employeeName || "employee").replace(
+        /\s+/g,
+        "-"
+      );
       const rangePart = allPeriod ? "all-period" : pdfRangeValue || "month";
+      const stamp = new Date().toISOString().replace(/[:.]/g, "-");
       await downloadEmployeeHoursPdf({
         title: t("workHours.pdfTitle"),
         monthKey: allPeriod ? "" : pdfRangeValue,
@@ -333,18 +351,18 @@ export default function EmployeeWorkHoursPage() {
         sections: [
           {
             employee: {
-              name: employeeName,
-              currentRateIls,
-              monthMinutes,
-              monthCostIls,
-              totalEarnedIls,
-              paidTotalIls,
-              balanceIls,
+              name: emp.name || employeeName,
+              currentRateIls: emp.currentRateIls,
+              monthMinutes: emp.monthMinutes,
+              monthCostIls: emp.monthCostIls,
+              totalEarnedIls: emp.totalEarnedIls,
+              paidTotalIls: emp.paidTotalIls,
+              balanceIls: emp.balanceIls,
             },
-            entries,
+            entries: list,
           },
         ],
-        fileName: `burger-hut-hours-${rangePart}-${namePart}.pdf`,
+        fileName: `burger-hut-hours-${rangePart}-${namePart}-${stamp}.pdf`,
       });
     } catch {
       setError(t("workHours.errExportPdf"));
