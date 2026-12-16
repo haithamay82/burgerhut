@@ -265,6 +265,109 @@ export function applyEnteredMonthPayment(state, enteredPaidIls) {
   };
 }
 
+function monthCostMap(entries, rateHistory) {
+  const months = new Set();
+  for (const e of Array.isArray(entries) ? entries : []) {
+    const key = String(e?.dayKey || "").slice(0, 7);
+    if (/^\d{4}-\d{2}$/.test(key)) months.add(key);
+  }
+  /** @type {Record<string, number>} */
+  const costs = {};
+  for (const key of months) {
+    costs[key] = sumCostIlsForEntries(entries, rateHistory, key);
+  }
+  return costs;
+}
+
+/**
+ * סכום ששולם על כל התקופה.
+ * חודשים שלפני תחילת המעקב נחשבים ששולמו במלואם (כמו נובמבר אצל העובד הקיים).
+ * החודש הנוכחי נספר לפי מה שנרשם בפועל, גם אם נשארה יתרה.
+ *
+ * @param {object} emp
+ * @param {{ employeeId?: string, dayKey?: string, minutes?: number }[]} entries
+ * @param {string} currentMonth
+ */
+export function applyPaidLedger(emp, entries, currentMonth) {
+  const month = String(currentMonth || "").slice(0, 7);
+  const id = String(emp?.id || "");
+  const scoped = (Array.isArray(entries) ? entries : []).filter(
+    (e) => e && String(e.employeeId || "") === id
+  );
+  const costs = monthCostMap(scoped, emp?.rateHistory || []);
+  /** @type {Record<string, number>} */
+  const paidByMonth = {};
+  const stored =
+    emp?.paidByMonth && typeof emp.paidByMonth === "object" ? emp.paidByMonth : {};
+  for (const [key, value] of Object.entries(stored)) {
+    if (!/^\d{4}-\d{2}$/.test(key)) continue;
+    const amount = normalizeMoneyIls(value);
+    if (amount == null) continue;
+    paidByMonth[key] = amount;
+  }
+  let changed = !emp?.paidHistoryBackfilled;
+
+  if (!emp?.paidHistoryBackfilled) {
+    for (const [key, cost] of Object.entries(costs)) {
+      if (key < month && paidByMonth[key] == null) {
+        paidByMonth[key] = cost;
+        changed = true;
+      }
+    }
+  }
+
+  const previousKey = String(emp?.paidMonthKey || "");
+  if (
+    /^\d{4}-\d{2}$/.test(previousKey) &&
+    previousKey !== month &&
+    paidByMonth[previousKey] == null
+  ) {
+    const oldCost = costs[previousKey] || 0;
+    const archived = Math.min(
+      ilsToCents(oldCost),
+      Math.max(0, ilsToCents(emp?.settledMonthIls) + ilsToCents(emp?.paidMonthIls))
+    );
+    paidByMonth[previousKey] = centsToIls(archived);
+    changed = true;
+  }
+
+  const monthCostIls = costs[month] || 0;
+  const payment = describeMonthPaymentState({
+    monthKey: month,
+    monthCostIls,
+    paidMonthKey: emp?.paidMonthKey,
+    paidMonthIls: emp?.paidMonthIls,
+    settledMonthIls: emp?.settledMonthIls,
+  });
+  const currentPaid = centsToIls(
+    Math.min(
+      ilsToCents(monthCostIls),
+      Math.max(0, ilsToCents(payment.settledMonthIls) + ilsToCents(payment.paidIls))
+    )
+  );
+  if (paidByMonth[month] !== currentPaid) {
+    paidByMonth[month] = currentPaid;
+    changed = true;
+  }
+  if (payment.changed) changed = true;
+
+  let periodCents = 0;
+  for (const [key, cost] of Object.entries(costs)) {
+    periodCents += Math.min(
+      Math.max(0, ilsToCents(cost)),
+      Math.max(0, ilsToCents(paidByMonth[key]))
+    );
+  }
+
+  return {
+    paidByMonth,
+    paidHistoryBackfilled: true,
+    periodPaidIls: centsToIls(periodCents),
+    payment,
+    changed,
+  };
+}
+
 /**
  * @param {{ dayKey: string, minutes: number }[]} entries
  * @param {{ fromDayKey: string, rateIls: number }[]} rateHistory

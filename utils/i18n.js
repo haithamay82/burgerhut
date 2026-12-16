@@ -1007,12 +1007,13 @@ const HE = {
   "workHours.hourRateLabel": "תעריף לשעה",
   "workHours.monthCostLabel": "עלות החודש",
   "workHours.totalEarnedLabel": "סה״כ נצבר",
-  "workHours.paidLabel": "שולם עד כה",
+  "workHours.paidLabel": "שולם עד כה החודש",
+  "workHours.periodPaidLabel": "שולם עד כה על כל התקופה",
   "workHours.balanceLabel": "יתרה לתשלום (החודש)",
   "workHours.paidResetHint":
-    "סה״כ נצבר נשאר על כל התקופה. שולם עד כה ויתרת החודש מתאפסים רק אחרי שרושמים תשלום של כל עלות החודש.",
+    "סה״כ נצבר נשאר על כל התקופה. שולם עד כה החודש ויתרת החודש מתאפסים רק אחרי שרושמים תשלום של כל עלות החודש.",
   "workHours.setRateLabel": "תעריף לשעה (₪) — מהיום והלאה",
-  "workHours.setPaidLabel": "שולם עד כה (₪)",
+  "workHours.setPaidLabel": "שולם עד כה החודש (₪)",
   "workHours.saveRate": "שמור תעריף",
   "workHours.savePaid": "שמור שולם",
   "workHours.rateFromTodayHint":
@@ -2378,12 +2379,13 @@ const AR = {
   "workHours.hourRateLabel": "أجر الساعة",
   "workHours.monthCostLabel": "تكلفة الشهر",
   "workHours.totalEarnedLabel": "الإجمالي المتراكم",
-  "workHours.paidLabel": "المدفوع حتى الآن",
+  "workHours.paidLabel": "المدفوع حتى الآن هذا الشهر",
+  "workHours.periodPaidLabel": "المدفوع حتى الآن لكل الفترة",
   "workHours.balanceLabel": "المتبقي للدفع (هذا الشهر)",
   "workHours.paidResetHint":
-    "الإجمالي المتراكم يبقى لكل الفترة. المدفوع حتى الآن والمتبقي لهذا الشهر يتصفّران فقط بعد تسجيل دفع كامل تكلفة الشهر.",
+    "الإجمالي المتراكم يبقى لكل الفترة. المدفوع هذا الشهر والمتبقي لهذا الشهر يتصفّران فقط بعد تسجيل دفع كامل تكلفة الشهر.",
   "workHours.setRateLabel": "أجر الساعة (₪) — من اليوم فصاعداً",
-  "workHours.setPaidLabel": "المدفوع حتى الآن (₪)",
+  "workHours.setPaidLabel": "المدفوع حتى الآن هذا الشهر (₪)",
   "workHours.saveRate": "حفظ الأجر",
   "workHours.savePaid": "حفظ المدفوع",
   "workHours.rateFromTodayHint":

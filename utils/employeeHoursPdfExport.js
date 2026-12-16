@@ -177,18 +177,37 @@ function tableHtml(rows, locale, L) {
         </table>`;
 }
 
-function summaryGridHtml({ L, hoursLabel, costLabel, totals, emp, allPeriod }) {
+function jerusalemMonthKey(date = new Date()) {
+  return date
+    .toLocaleDateString("en-CA", { timeZone: "Asia/Jerusalem" })
+    .slice(0, 7);
+}
+
+function summaryGridHtml({
+  L,
+  hoursLabel,
+  costLabel,
+  totals,
+  emp,
+  allPeriod,
+  showBalance,
+}) {
+  const balanceLine = `<div>${escapeHtml(L.balance)}: <strong>${escapeHtml(
+    formatMoney(emp.balanceIls)
+  )}</strong></div>`;
   const periodFinance = allPeriod
     ? `<div>${escapeHtml(L.totalEarned)}: <strong>${escapeHtml(
         formatMoney(emp.totalEarnedIls)
       )}</strong></div>
-          <div>${escapeHtml(L.paid)}: <strong>${escapeHtml(
-        formatMoney(emp.paidTotalIls)
+          <div>${escapeHtml(L.periodPaid || L.paid)}: <strong>${escapeHtml(
+        formatMoney(
+          emp.periodPaidIls != null ? emp.periodPaidIls : emp.paidTotalIls
+        )
       )}</strong></div>
-          <div>${escapeHtml(L.balance)}: <strong>${escapeHtml(
-        formatMoney(emp.balanceIls)
-      )}</strong></div>`
-    : "";
+          ${balanceLine}`
+    : showBalance
+      ? balanceLine
+      : "";
   return `<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px 16px;margin-bottom:12px;font-size:12px;color:#333;">
           <div>${escapeHtml(L.hourRate)}: <strong>${escapeHtml(
             formatMoney(emp.currentRateIls)
@@ -284,6 +303,10 @@ export async function downloadEmployeeHoursPdf(opts) {
       String(a.dayKey).localeCompare(String(b.dayKey))
     );
     const totals = sumRows(rows);
+    const reportMonth = String(monthKey || "").slice(0, 7);
+    const currentMonth = /^\d{4}-\d{2}$/.test(String(emp.monthKey || ""))
+      ? String(emp.monthKey).slice(0, 7)
+      : jerusalemMonthKey();
     const summary = summaryGridHtml({
       L,
       hoursLabel,
@@ -291,6 +314,7 @@ export async function downloadEmployeeHoursPdf(opts) {
       totals,
       emp,
       allPeriod,
+      showBalance: !allPeriod && reportMonth === currentMonth,
     });
 
     const blocks = allPeriod
@@ -374,6 +398,7 @@ export function employeeHoursPdfLabels(t) {
     monthCost: t("workHours.monthCostLabel"),
     totalEarned: t("workHours.totalEarnedLabel"),
     paid: t("workHours.paidLabel"),
+    periodPaid: t("workHours.periodPaidLabel"),
     balance: t("workHours.balanceLabel"),
     colDate: t("workHours.colDate"),
     colStart: t("workHours.colStart"),

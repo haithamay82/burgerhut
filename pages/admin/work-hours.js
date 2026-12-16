@@ -357,6 +357,7 @@ export default function EmployeeWorkHoursPage() {
               monthCostIls: emp.monthCostIls,
               totalEarnedIls: emp.totalEarnedIls,
               paidTotalIls: emp.paidTotalIls,
+              periodPaidIls: emp.periodPaidIls,
               balanceIls: emp.balanceIls,
             },
             entries: list,
