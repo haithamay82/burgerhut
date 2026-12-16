@@ -41,6 +41,37 @@ function formatDayLabel(dayKey, locale) {
   });
 }
 
+function monthKeyFromDay(dayKey) {
+  const s = String(dayKey || "");
+  return /^\d{4}-\d{2}/.test(s) ? s.slice(0, 7) : "";
+}
+
+function formatMonthLabel(monthKey, locale) {
+  const [y, m] = String(monthKey)
+    .split("-")
+    .map((x) => Number(x));
+  if (!y || !m) return monthKey;
+  const loc = locale === "ar" ? "ar" : "he-IL";
+  return new Date(Date.UTC(y, m - 1, 1, 12, 0, 0)).toLocaleDateString(loc, {
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+}
+
+/** @param {{ dayKey?: string, minutes?: number, costIls?: number }[]} entries */
+function groupEntriesByMonth(entries) {
+  const groups = new Map();
+  for (const row of entries) {
+    const key = monthKeyFromDay(row.dayKey) || "—";
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(row);
+  }
+  return [...groups.entries()].sort((a, b) =>
+    String(b[0]).localeCompare(String(a[0]))
+  );
+}
+
 /**
  * @param {{ secret: string, locale: string, t: (k: string) => string }} props
  */
@@ -483,12 +514,41 @@ export default function AdminEmployeeHoursPanel({ secret, locale, t }) {
               <p className="text-[11px] text-gray-500">
                 {t("workHours.rateFromTodayHint")}
               </p>
+              <p className="text-[11px] text-gray-500">
+                {t("workHours.paidResetHint")}
+              </p>
             </div>
           ) : null}
 
           {selectedEntries.length === 0 ? (
             <p className="text-sm text-gray-500">{t("workHours.empty")}</p>
           ) : (
+            <div className="space-y-6">
+              {groupEntriesByMonth(selectedEntries).map(([mk, rows]) => {
+                const monthMinutesSum = rows.reduce(
+                  (sum, row) => sum + (Number(row.minutes) || 0),
+                  0
+                );
+                const monthCostSum =
+                  Math.round(
+                    rows.reduce(
+                      (sum, row) => sum + (Number(row.costIls) || 0),
+                      0
+                    ) * 100
+                  ) / 100;
+                return (
+                  <div key={mk}>
+                    <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2 border-b border-slate-800 pb-2">
+                      <h4 className="text-sm font-bold text-gray-100">
+                        {formatMonthLabel(mk, locale)}
+                      </h4>
+                      <p className="text-xs font-semibold text-amber-200">
+                        {t("workHours.monthCostLabel")}:{" "}
+                        {formatMoney(monthCostSum)}
+                        {" · "}
+                        {formatDuration(monthMinutesSum, t)}
+                      </p>
+                    </div>
             <div className="overflow-x-auto">
               <table className="w-full min-w-[40rem] text-right text-sm">
                 <thead>
@@ -517,7 +577,7 @@ export default function AdminEmployeeHoursPanel({ secret, locale, t }) {
                   </tr>
                 </thead>
                 <tbody>
-                  {selectedEntries.map((row) => {
+                  {rows.map((row) => {
                     const rowKey = editDraftKey(row.employeeId, row.dayKey);
                     const draft = editDrafts[rowKey] || {
                       start: String(row.start || ""),
@@ -641,6 +701,10 @@ export default function AdminEmployeeHoursPanel({ secret, locale, t }) {
                   })}
                 </tbody>
               </table>
+            </div>
+                  </div>
+                );
+              })}
             </div>
           )}
         </>

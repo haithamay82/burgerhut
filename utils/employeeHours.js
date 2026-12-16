@@ -179,6 +179,92 @@ export function costIlsForMinutes(minutes, rateIls) {
   return Math.round((m / 60) * rate * 100) / 100;
 }
 
+function ilsToCents(raw) {
+  return Math.round((Number(raw) || 0) * 100);
+}
+
+function centsToIls(cents) {
+  return Math.round(cents) / 100;
+}
+
+/**
+ * תשלום מול עלות החודש הנוכחי.
+ * סה״כ נצבר לא מושפע. «שולם עד כה» ו«יתרה» מתאפסים רק כשהסכום שנרשם
+ * מכסה את כל יתרת החודש.
+ *
+ * @param {{
+ *   monthKey: string,
+ *   monthCostIls: number,
+ *   paidMonthKey?: string,
+ *   paidMonthIls?: number,
+ *   settledMonthIls?: number,
+ * }} state
+ */
+export function describeMonthPaymentState(state) {
+  const monthKey = String(state?.monthKey || "");
+  const costC = Math.max(0, ilsToCents(state?.monthCostIls));
+  const same = String(state?.paidMonthKey || "") === monthKey;
+  let settledC = same
+    ? Math.min(Math.max(0, ilsToCents(state?.settledMonthIls)), costC)
+    : 0;
+  let paidC = same ? Math.max(0, ilsToCents(state?.paidMonthIls)) : 0;
+  const storedSettledC = same ? Math.max(0, ilsToCents(state?.settledMonthIls)) : 0;
+  const storedPaidC = same ? Math.max(0, ilsToCents(state?.paidMonthIls)) : 0;
+  let changed = same && storedSettledC !== settledC;
+
+  const openC = costC - settledC;
+  if (openC <= 0) {
+    if (paidC !== 0 || settledC !== costC) {
+      paidC = 0;
+      settledC = costC;
+      changed = true;
+    }
+  } else if (paidC >= openC) {
+    paidC = 0;
+    settledC = costC;
+    changed = true;
+  }
+
+  return {
+    paidIls: centsToIls(paidC),
+    balanceIls: centsToIls(Math.max(0, costC - settledC - paidC)),
+    settledMonthIls: centsToIls(settledC),
+    paidMonthKey: monthKey,
+    changed,
+    storedPaidC,
+    storedSettledC,
+  };
+}
+
+/**
+ * סכום שהמנהל רשם כ«שולם עד כה» לחודש. אם הוא מכסה את כל היתרה הפתוחה — איפוס.
+ * @param {Parameters<typeof describeMonthPaymentState>[0]} state
+ * @param {number} enteredPaidIls
+ */
+export function applyEnteredMonthPayment(state, enteredPaidIls) {
+  const current = describeMonthPaymentState(state);
+  const costC = Math.max(0, ilsToCents(state?.monthCostIls));
+  const settledC = ilsToCents(current.settledMonthIls);
+  const openC = Math.max(0, costC - settledC);
+  const enteredC = Math.max(0, ilsToCents(enteredPaidIls));
+  if (openC <= 0 || enteredC >= openC) {
+    return {
+      paidMonthKey: String(state?.monthKey || ""),
+      paidMonthIls: 0,
+      settledMonthIls: centsToIls(costC),
+      paidIls: 0,
+      balanceIls: 0,
+    };
+  }
+  return {
+    paidMonthKey: String(state?.monthKey || ""),
+    paidMonthIls: centsToIls(enteredC),
+    settledMonthIls: centsToIls(settledC),
+    paidIls: centsToIls(enteredC),
+    balanceIls: centsToIls(openC - enteredC),
+  };
+}
+
 /**
  * @param {{ dayKey: string, minutes: number }[]} entries
  * @param {{ fromDayKey: string, rateIls: number }[]} rateHistory
