@@ -579,15 +579,13 @@ export default function MealCustomizeWizard({
     const doubleWord = t("ui.doubleWord");
     const toppings = [];
     if (item.category === "specials") {
-      if (!isSpecialCheeseBomb) {
-        for (const id of selectedToppings) {
-          const row = toppingChoices.find((x) => x.id === id);
-          toppings.push({
-            id,
-            label: row ? toppingDisplayName(row, t, locale) : t(`topping.${id}`),
-            price: row?.price,
-          });
-        }
+      for (const id of selectedToppings) {
+        const row = toppingChoices.find((x) => x.id === id);
+        toppings.push({
+          id,
+          label: row ? toppingDisplayName(row, t, locale) : t(`topping.${id}`),
+          price: row?.price,
+        });
       }
     } else {
       for (const cheeseId of DOUBLE_CHEESE_TOPPING_IDS) {
