@@ -35,6 +35,7 @@ import {
 } from "@/utils/pattyStockClient";
 import { sortSaladsForDisplay } from "@/utils/saladDisplayOrder";
 import { specialBurgerMenuDescription } from "@/utils/specialBurgerMealDescription";
+import { laffaPattySummary } from "@/utils/laffaBurgerPatty";
 import {
   defaultLaterReadyTimeLocal,
   scheduledReadyIsoFromLocalTime,
@@ -1155,6 +1156,19 @@ export default function CheckoutPage() {
                         {t("checkout.variant")}: {item.variantLabel}
                       </p>
                     )}
+                    {laffaPattySummary(
+                      cartLineProductId(item),
+                      item.specialPattyGrams,
+                      t
+                    ) ? (
+                      <p className="text-[13px] text-gray-400">
+                        {laffaPattySummary(
+                          cartLineProductId(item),
+                          item.specialPattyGrams,
+                          t
+                        )}
+                      </p>
+                    ) : null}
                     {item.salads?.length ? (
                       <p className="text-[13px] text-gray-400">
                         {t("checkout.saladsPrefix")}:{" "}

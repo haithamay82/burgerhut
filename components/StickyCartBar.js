@@ -14,6 +14,7 @@ import { useMealWizard } from "@/contexts/MealWizardContext";
 import { useLocale } from "@/contexts/LocaleContext";
 import { useInventory } from "@/contexts/InventoryContext";
 import { useMenuCatalog } from "@/contexts/MenuCatalogContext";
+import { laffaPattySummary } from "@/utils/laffaBurgerPatty";
 import {
   isEditableMealCartLine,
   mealCatalogItemForCartLine,
@@ -146,6 +147,19 @@ export default function StickyCartBar() {
                     {item.variantLabel ? (
                       <p className="text-[11px] text-bh-faint">
                         {t("checkout.variant")}: {item.variantLabel}
+                      </p>
+                    ) : null}
+                    {laffaPattySummary(
+                      cartLineProductId(item),
+                      item.specialPattyGrams,
+                      t
+                    ) ? (
+                      <p className="text-[11px] text-bh-faint">
+                        {laffaPattySummary(
+                          cartLineProductId(item),
+                          item.specialPattyGrams,
+                          t
+                        )}
                       </p>
                     ) : null}
                     {item.salads?.length ? (

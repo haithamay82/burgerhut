@@ -1,6 +1,10 @@
 import { lineTotal } from "@/utils/cartMoney";
 import { sortSaladsForDisplay } from "@/utils/saladDisplayOrder";
 import { cartLineProductId } from "@/hooks/useCart";
+import {
+  isLaffaBurgerId,
+  normalizeLaffaPattyGrams,
+} from "@/utils/laffaBurgerPatty";
 
 /** פירוט שורות ל־Hyp / לוג — תוספות ומחיר שורה */
 export function buildCardOrderDetailsFromItems(items) {
@@ -21,7 +25,9 @@ export function buildCardOrderDetailsFromItems(items) {
             ? Number(item.specialPattyGrams) === 220
               ? 220
               : 200
-            : undefined;
+            : isLaffaBurgerId(pid)
+              ? normalizeLaffaPattyGrams(item.specialPattyGrams)
+              : undefined;
     return {
       name: item.name,
       quantity: item.quantity,

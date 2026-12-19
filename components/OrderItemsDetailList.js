@@ -1,6 +1,7 @@
 import { cartLineProductId } from "@/hooks/useCart";
 import { formatCartLineSaladsForOrder } from "@/utils/saladDisplayOrder";
 import { specialBurgerMenuDescription } from "@/utils/specialBurgerMealDescription";
+import { laffaPattySummary } from "@/utils/laffaBurgerPatty";
 import { getCartItemsInWhatsAppOrder } from "@/utils/whatsapp";
 
 /**
@@ -70,6 +71,11 @@ export default function OrderItemsDetailList({
             {it.variantLabel ? (
               <p className="text-[13px] text-gray-400">
                 {t("checkout.variant")}: {it.variantLabel}
+              </p>
+            ) : null}
+            {laffaPattySummary(pid, it.specialPattyGrams, t) ? (
+              <p className="mt-1 text-[13px] text-gray-400">
+                {laffaPattySummary(pid, it.specialPattyGrams, t)}
               </p>
             ) : null}
             {saladsText != null ? (

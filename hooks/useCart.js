@@ -2,6 +2,10 @@ import { createContext, useContext, useMemo, useState } from "react";
 import { sumCartLines } from "@/utils/cartMoney";
 import { INVENTORY_MANAGED_SALAD_IDS } from "@/utils/menuData";
 import { mealFriesCustomizationKeyFromLine } from "@/utils/mealFriesChoices";
+import {
+  isLaffaBurgerId,
+  normalizeLaffaPattyGrams,
+} from "@/utils/laffaBurgerPatty";
 
 const CartContext = createContext(null);
 
@@ -76,7 +80,9 @@ export function customizationKey(item) {
         ? Number(item.specialPattyGrams) === 220
           ? "220"
           : "200"
-        : "";
+        : isLaffaBurgerId(pid)
+          ? String(normalizeLaffaPattyGrams(item.specialPattyGrams))
+          : "";
   const base = `${pid}|${size}|${variant}|${kidsBread}|${doneness}|${salads}|${tops}|${extras}|${mealFries}|${requestedDrink}|${bun}|${notes}`;
   return specialPatty ? `${base}|${specialPatty}` : base;
 }

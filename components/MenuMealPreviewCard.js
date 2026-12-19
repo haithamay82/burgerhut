@@ -5,7 +5,15 @@ import { menuItemDesc, menuItemName } from "@/utils/menuItemLabels";
 import { useInventory } from "@/contexts/InventoryContext";
 import { useOrderingHours } from "@/contexts/OrderingHoursContext";
 import { useCart } from "@/hooks/useCart";
-import { remainingPattyServingsForMenuItem } from "@/utils/burgerPattyPrep";
+import {
+  canBuildBurgerWithPattyStock,
+  remainingPattyServingsForMenuItem,
+} from "@/utils/burgerPattyPrep";
+import {
+  isLaffaBurgerId,
+  laffaPattyDefaultForStock,
+  laffaPattyExtraNis,
+} from "@/utils/laffaBurgerPatty";
 import {
   specialPattyGramsDefaultForStock,
   SPECIAL_PATTY_220_EXTRA_NIS,
@@ -42,6 +50,12 @@ export default function MenuMealPreviewCard({ item, onOpenWizard }) {
 
   const mealFromPriceIls = useMemo(() => {
     const base = Number(item.basePrice) || 0;
+    if (isLaffaBurgerId(item.id)) {
+      const grams = laffaPattyDefaultForStock(pattyStock, (g) =>
+        canBuildBurgerWithPattyStock(pattyStock, item.id, 1, g)
+      );
+      return base + laffaPattyExtraNis(grams);
+    }
     if (
       item.category !== "specials" ||
       item.id === "special-cheese-bomb"

@@ -22,6 +22,13 @@ import {
   canBuildBurgerWithPattyStock,
   SPECIAL_LETTUCE_BURGER_ID,
 } from "@/utils/burgerPattyPrep";
+import {
+  isLaffaBurgerId,
+  laffaPattyDefaultForStock,
+  laffaPattyExtraNis,
+  LAFFA_PATTY_CHOICES,
+  normalizeLaffaPattyGrams,
+} from "@/utils/laffaBurgerPatty";
 import { useMenuCatalog } from "@/contexts/MenuCatalogContext";
 import { menuItemName, toppingDisplayName } from "@/utils/menuItemLabels";
 import { formatIls } from "@/utils/cartMoney";
@@ -131,6 +138,7 @@ export default function MealCustomizeWizard({
   const isSpecialMealCat = item?.category === "specials";
   const isSpecialCheeseBomb = item?.id === "special-cheese-bomb";
   const isSpecialLettuceBurger = item?.id === SPECIAL_LETTUCE_BURGER_ID;
+  const isLaffaBurger = isLaffaBurgerId(item?.id);
 
   const specialCanPatty200 = useMemo(() => {
     if (
@@ -233,11 +241,27 @@ export default function MealCustomizeWizard({
     });
   };
 
-  const specialPattyUpcharge =
-    item?.category === "specials" &&
-    !isSpecialCheeseBomb &&
-    !isSpecialLettuceBurger &&
-    Number(specialPattyGrams) === 220
+  const laffaCanPatty = useMemo(() => {
+    const out = { 160: true, 200: true, 220: true };
+    if (!isLaffaBurger || !item?.id) return out;
+    if (!pattyStock || typeof pattyStock !== "object") return out;
+    for (const grams of [160, 200, 220]) {
+      out[grams] = canBuildBurgerWithPattyStock(
+        pattyStock,
+        item.id,
+        1,
+        grams
+      );
+    }
+    return out;
+  }, [isLaffaBurger, item?.id, pattyStock]);
+
+  const specialPattyUpcharge = isLaffaBurger
+    ? laffaPattyExtraNis(specialPattyGrams)
+    : item?.category === "specials" &&
+        !isSpecialCheeseBomb &&
+        !isSpecialLettuceBurger &&
+        Number(specialPattyGrams) === 220
       ? SPECIAL_PATTY_220_EXTRA_NIS
       : 0;
 
@@ -357,7 +381,9 @@ export default function MealCustomizeWizard({
         normalizeMealFriesChoicesFromLine(line).map((c) => c.id)
       );
       setSellerNotes(String(line.sellerNotes || ""));
-      if (item.category === "specials") {
+      if (isLaffaBurgerId(item.id)) {
+        setSpecialPattyGrams(normalizeLaffaPattyGrams(line.specialPattyGrams));
+      } else if (item.category === "specials") {
         if (item.id === SPECIAL_LETTUCE_BURGER_ID) {
           setSpecialPattyGrams(160);
         } else {
@@ -393,9 +419,13 @@ export default function MealCustomizeWizard({
     setBunSauceOnBun(true);
     setCheeseMode({});
     setSpecialPattyGrams(
-      item.category === "specials"
-        ? specialPattyGramsDefaultForStock(item.id, pattyStock)
-        : 200
+      isLaffaBurgerId(item.id)
+        ? laffaPattyDefaultForStock(pattyStock, (grams) =>
+            canBuildBurgerWithPattyStock(pattyStock, item.id, 1, grams)
+          )
+        : item.category === "specials"
+          ? specialPattyGramsDefaultForStock(item.id, pattyStock)
+          : 200
     );
     setMealValidateOpen(false);
     setMealValidateMissing([]);
@@ -667,23 +697,26 @@ export default function MealCustomizeWizard({
         ? { requestedDrinkId, requestedDrinkLabel, requestedDrinkPrice }
         : {}),
       ...(notesTrim ? { sellerNotes: notesTrim } : {}),
-      ...(item.category === "specials" && !isSpecialCheeseBomb
-        ? {
-            specialPattyGrams: isSpecialLettuceBurger
-              ? 160
-              : Number(specialPattyGrams) === 220
-                ? 220
-                : 200,
-          }
-        : {}),
+      ...(isLaffaBurger
+        ? { specialPattyGrams: normalizeLaffaPattyGrams(specialPattyGrams) }
+        : item.category === "specials" && !isSpecialCheeseBomb
+          ? {
+              specialPattyGrams: isSpecialLettuceBurger
+                ? 160
+                : Number(specialPattyGrams) === 220
+                  ? 220
+                  : 200,
+            }
+          : {}),
     };
 
     const baseCart = replaceLineId
       ? cartItems.filter((row) => row.id !== replaceLineId)
       : cartItems;
     const afterMerge = simulateCartAfterAdd(baseCart, linePayload);
-    const pattyHint =
-      item.category === "specials" && !isSpecialCheeseBomb
+    const pattyHint = isLaffaBurger
+      ? normalizeLaffaPattyGrams(specialPattyGrams)
+      : item.category === "specials" && !isSpecialCheeseBomb
         ? isSpecialLettuceBurger
           ? 160
           : Number(specialPattyGrams) === 220
@@ -847,6 +880,45 @@ export default function MealCustomizeWizard({
             <p className="rounded-lg border border-slate-700/80 bg-slate-900/55 px-3 py-2.5 text-[11px] leading-relaxed text-gray-300">
               {specialFixedMealToppingsText}
             </p>
+          </section>
+        ) : null}
+
+        {isLaffaBurger ? (
+          <section className="mb-6 space-y-2 text-xs">
+            <h3 className="text-[11px] font-semibold text-gray-300">
+              {t("ui.specialPattyTitle")}
+            </h3>
+            <div className="flex flex-wrap gap-1.5">
+              {LAFFA_PATTY_CHOICES.map((choice) => {
+                const available = Boolean(laffaCanPatty[choice.grams]);
+                const selected =
+                  normalizeLaffaPattyGrams(specialPattyGrams) === choice.grams;
+                const labelKey =
+                  choice.grams === 160
+                    ? "ui.laffaPatty160"
+                    : choice.grams === 200
+                      ? "ui.laffaPatty200"
+                      : "ui.laffaPatty220";
+                const depletedKey = `${labelKey}Depleted`;
+                return (
+                  <button
+                    key={choice.grams}
+                    type="button"
+                    disabled={blocked || !available}
+                    onClick={() => setSpecialPattyGrams(choice.grams)}
+                    className={`rounded-full border px-2.5 py-2 text-[11px] ${
+                      !available
+                        ? "cursor-not-allowed border-slate-700/80 bg-slate-900/40 text-gray-500"
+                        : selected
+                          ? "border-primary bg-primary/10 text-primary"
+                          : "border-slate-700 text-gray-300"
+                    }`}
+                  >
+                    {available ? t(labelKey) : t(depletedKey)}
+                  </button>
+                );
+              })}
+            </div>
           </section>
         ) : null}
 

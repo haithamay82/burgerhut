@@ -1,4 +1,8 @@
 import { cartLineProductId, customizationKey } from "@/hooks/useCart";
+import {
+  isLaffaBurgerId,
+  normalizeLaffaPattyGrams,
+} from "@/utils/laffaBurgerPatty";
 import { insufficientPattiesUiMessage } from "@/utils/pattyCheckoutErrorText";
 
 /**
@@ -133,8 +137,9 @@ export async function validatePattyStockForSimulatedCart(
     typeof hintProductId === "string" && hintProductId.trim()
       ? hintProductId.trim()
       : undefined;
-  const hintSp =
-    hint === "special-lettuce-burger"
+  const hintSp = isLaffaBurgerId(hint)
+    ? normalizeLaffaPattyGrams(hintSpecialPattyGrams)
+    : hint === "special-lettuce-burger"
       ? 160
       : hint && hint.startsWith("special-") && hint !== "special-cheese-bomb"
         ? Number(hintSpecialPattyGrams) === 220
@@ -148,7 +153,7 @@ export async function validatePattyStockForSimulatedCart(
       body: JSON.stringify({
         lines,
         ...(hint ? { hintProductId: hint } : {}),
-        ...(hint && hint.startsWith("special-")
+        ...(hint && (hint.startsWith("special-") || isLaffaBurgerId(hint))
           ? { hintSpecialPattyGrams: hintSp }
           : {}),
       }),

@@ -1,4 +1,9 @@
 import { cartLineProductId } from "@/hooks/useCart";
+import {
+  isLaffaBurgerId,
+  LAFFA_BURGER_ID,
+  normalizeLaffaPattyGrams,
+} from "@/utils/laffaBurgerPatty";
 
 /** מנה מיוחדת Cheese Bomb — קציצה 240 גר׳; מלאי כ־2×120 גר׳ */
 export const SPECIAL_CHEESE_BOMB_ID = "special-cheese-bomb";
@@ -22,6 +27,9 @@ export function specialPattyGramsFromLine(it) {
  */
 export function pattyGramsArrayForOrderItem(it) {
   const pid = String(cartLineProductId(it) || "");
+  if (isLaffaBurgerId(pid)) {
+    return [normalizeLaffaPattyGrams(it?.specialPattyGrams)];
+  }
   const base = PATTIES_BY_PRODUCT_ID[pid];
   if (!base) return null;
   if (pid === SPECIAL_CHEESE_BOMB_ID) {
@@ -101,7 +109,9 @@ export function hasAnyPattyPrep({ counts, qty600 }) {
  */
 export function canBuildBurgerWithPattyStock(stock, pid, qty, specialPattyGrams) {
   const pidStr = String(pid || "");
-  let patties = PATTIES_BY_PRODUCT_ID[pidStr];
+  let patties = isLaffaBurgerId(pidStr)
+    ? [normalizeLaffaPattyGrams(specialPattyGrams)]
+    : PATTIES_BY_PRODUCT_ID[pidStr];
   if (!patties) return true;
   if (pidStr.startsWith("special-")) {
     patties =
@@ -128,7 +138,7 @@ export function canBuildBurgerWithPattyStock(stock, pid, qty, specialPattyGrams)
  * @returns {string[]}
  */
 export function computeAutoUnavailableBurgerIds(stock) {
-  return Object.keys(PATTIES_BY_PRODUCT_ID).filter((pid) => {
+  const ids = Object.keys(PATTIES_BY_PRODUCT_ID).filter((pid) => {
     if (String(pid).startsWith("special-")) {
       if (pid === SPECIAL_CHEESE_BOMB_ID) {
         return !canBuildBurgerWithPattyStock(stock, pid, 1, undefined);
@@ -143,6 +153,11 @@ export function computeAutoUnavailableBurgerIds(stock) {
     }
     return !canBuildBurgerWithPattyStock(stock, pid, 1);
   });
+  const laffaUnavailable = [160, 200, 220].every(
+    (grams) => !canBuildBurgerWithPattyStock(stock, LAFFA_BURGER_ID, 1, grams)
+  );
+  if (laffaUnavailable) ids.push(LAFFA_BURGER_ID);
+  return ids;
 }
 
 /**
@@ -172,8 +187,9 @@ export function maxPattyUnitsForProductWithOtherCartLines(
   hintSpecialPattyGrams
 ) {
   const pid = String(productId || "");
-  const patties =
-    pid === SPECIAL_CHEESE_BOMB_ID
+  const patties = isLaffaBurgerId(pid)
+    ? [normalizeLaffaPattyGrams(hintSpecialPattyGrams)]
+    : pid === SPECIAL_CHEESE_BOMB_ID
       ? [120, 120]
       : pid === SPECIAL_LETTUCE_BURGER_ID
         ? [160]
@@ -218,10 +234,16 @@ export function maxPattyUnitsForProductWithOtherCartLines(
 export function remainingPattyServingsForMenuItem(items, productId, stock) {
   const pid = String(productId || "");
   if (!stock || typeof stock !== "object") return null;
-  if (!PATTIES_BY_PRODUCT_ID[pid]) return null;
+  if (!PATTIES_BY_PRODUCT_ID[pid] && !isLaffaBurgerId(pid)) return null;
 
   let ceiling;
-  if (pid.startsWith("special-") && pid !== SPECIAL_CHEESE_BOMB_ID) {
+  if (isLaffaBurgerId(pid)) {
+    const options = [160, 200, 220].map((grams) =>
+      maxPattyUnitsForProductWithOtherCartLines(items, pid, stock, grams)
+    );
+    if (options.some((n) => n == null)) return null;
+    ceiling = Math.max(...options);
+  } else if (pid.startsWith("special-") && pid !== SPECIAL_CHEESE_BOMB_ID) {
     if (pid === SPECIAL_LETTUCE_BURGER_ID) {
       const c = maxPattyUnitsForProductWithOtherCartLines(
         items,

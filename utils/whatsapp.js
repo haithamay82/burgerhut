@@ -5,6 +5,10 @@ import { formatIls, lineTotal, safeQty } from "@/utils/cartMoney";
 import { MENU_ITEMS } from "@/utils/menuData";
 import { formatCartLineSaladsForOrder } from "@/utils/saladDisplayOrder";
 import { specialBurgerMenuDescription } from "@/utils/specialBurgerMealDescription";
+import {
+  isLaffaBurgerId,
+  normalizeLaffaPattyGrams,
+} from "@/utils/laffaBurgerPatty";
 
 const MENU_CATEGORY_BY_PRODUCT_ID = new Map(
   MENU_ITEMS.map((row) => [row.id, row.category])
@@ -316,8 +320,18 @@ export function buildWhatsAppOrderText({
     };
 
     /** בורגר / קריספי — כמו סדר תצוגת האתר: סלטים → עשייה → תוספות → רטבים בצד → מטוגנים → שתייה → הערות (רוטב על לחמניה לפני עשייה כמו ב-checkout) */
+    const pushLaffaPatty = () => {
+      if (!isLaffaBurgerId(waPid)) return;
+      lines.push(
+        `   ${waBoldLabel(tr("wa.specialPatty"))}: ${normalizeLaffaPattyGrams(
+          item.specialPattyGrams
+        )}${tr("wa.gramsUnit")}`
+      );
+    };
+
     if (cat === "burgers" || cat === "crispy") {
       pushSalads();
+      pushLaffaPatty();
       pushBunSauceOnBun();
       pushDoneness();
       pushToppings();
@@ -327,6 +341,7 @@ export function buildWhatsAppOrderText({
       pushSellerNotes();
     } else {
       pushSalads();
+      pushLaffaPatty();
       pushSpecialMealBlocks();
       pushBunSauceOnBun();
       pushDoneness();

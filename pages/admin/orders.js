@@ -56,6 +56,7 @@ import { formatCartLineSaladsForOrder } from "@/utils/saladDisplayOrder";
 import { cartLineProductId } from "@/hooks/useCart";
 import { formatIls } from "@/utils/cartMoney";
 import { specialBurgerMenuDescription } from "@/utils/specialBurgerMealDescription";
+import { laffaPattySummary } from "@/utils/laffaBurgerPatty";
 import {
   buildOrderItemsHeadlinesPlain,
   getCartItemsInWhatsAppOrder,
@@ -5453,6 +5454,19 @@ export default function AdminOrdersPage() {
                                       <p className="text-[11px] text-gray-400">
                                         {t("checkout.variant")}:{" "}
                                         {it.variantLabel}
+                                      </p>
+                                    ) : null}
+                                    {laffaPattySummary(
+                                      cartLineProductId(it),
+                                      it.specialPattyGrams,
+                                      t
+                                    ) ? (
+                                      <p className="text-[11px] text-gray-400">
+                                        {laffaPattySummary(
+                                          cartLineProductId(it),
+                                          it.specialPattyGrams,
+                                          t
+                                        )}
                                       </p>
                                     ) : null}
                                     {(() => {
