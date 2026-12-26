@@ -102,6 +102,28 @@ function randomEmptyCell(snake) {
   return free[Math.floor(Math.random() * free.length)];
 }
 
+function SpinningBurgerWaitMark() {
+  return (
+    <div className="bh-snake-wait-stage relative mx-auto h-[8.5rem] w-[8.5rem]">
+      <div
+        className="bh-snake-wait-glow absolute inset-3 rounded-full bg-amber-400/25 blur-xl"
+        aria-hidden
+      />
+      <div
+        className="bh-snake-wait-ring absolute inset-0 rounded-full border-[3px] border-amber-300/20 border-t-amber-300 border-r-orange-400"
+        aria-hidden
+      />
+      <div className="absolute inset-[14px] overflow-hidden rounded-full border border-amber-200/30 bg-black shadow-[0_0_24px_rgba(251,191,36,0.28)]">
+        <img
+          src="/menu/burger-160.png"
+          alt=""
+          className="bh-snake-wait-burger h-full w-full object-cover object-center"
+        />
+      </div>
+    </div>
+  );
+}
+
 function initialState() {
   const midX = Math.floor(COLS / 2);
   const midY = Math.floor(ROWS / 2);
@@ -149,7 +171,9 @@ export default function BurgerSnakeGame({
   const [prizeLoading, setPrizeLoading] = useState(false);
   const [prizeError, setPrizeError] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [showUnlockCue, setShowUnlockCue] = useState(false);
   const boardRef = useRef(null);
+  const wasLockedRef = useRef(!playEnabled);
   const orderOn = String(orderNumber || "").trim();
 
   const bump = useCallback(() => setFrame((n) => n + 1), []);
@@ -256,6 +280,18 @@ export default function BurgerSnakeGame({
   }, [playEnabled]);
 
   useEffect(() => {
+    if (!playEnabled) {
+      wasLockedRef.current = true;
+      setShowUnlockCue(false);
+      return undefined;
+    }
+    if (!wasLockedRef.current) return undefined;
+    wasLockedRef.current = false;
+    setShowUnlockCue(true);
+    return undefined;
+  }, [playEnabled]);
+
+  useEffect(() => {
     let cancelled = false;
     void (async () => {
       try {
@@ -354,7 +390,7 @@ export default function BurgerSnakeGame({
 
   return (
     <section
-      className={`bh-keep-dark w-full max-w-sm rounded-2xl border border-slate-700 bg-slate-900/70 p-3 text-center ${className}`}
+      className={`bh-keep-dark relative w-full max-w-sm overflow-hidden rounded-2xl border border-slate-700 bg-slate-900/70 p-3 text-center ${className}`}
       dir="rtl"
       aria-label={t("snake.title")}
     >
@@ -429,16 +465,7 @@ export default function BurgerSnakeGame({
             );
           })}
         </div>
-        {!playEnabled ? (
-          <div
-            className="absolute inset-0 z-20 flex items-center justify-center rounded-xl bg-slate-950/90 p-3"
-            role="status"
-          >
-            <p className="text-sm font-semibold leading-snug text-amber-100">
-              {t("snake.lockedPending")}
-            </p>
-          </div>
-        ) : showWin ? (
+        {showWin ? (
           <div
             className="absolute inset-0 z-20 flex items-center justify-center rounded-xl bg-slate-950/90 p-3"
             role="status"
@@ -639,6 +666,76 @@ export default function BurgerSnakeGame({
           ▶
         </button>
       </div>
+
+      {!playEnabled ? (
+        <div
+          className="absolute inset-0 z-30 flex items-center justify-center bg-slate-950/95 px-4 py-5 backdrop-blur-[3px]"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="snake-wait-title"
+          aria-describedby="snake-wait-desc"
+        >
+          <div className="w-full max-w-[17.5rem] rounded-2xl border border-amber-400/35 bg-gradient-to-b from-slate-900 via-slate-950 to-black px-4 py-5 shadow-[0_18px_40px_rgba(0,0,0,0.45)]">
+            <SpinningBurgerWaitMark />
+            <p
+              id="snake-wait-title"
+              className="mt-4 text-base font-extrabold leading-snug text-amber-100"
+            >
+              {t("snake.lockedTitle")}
+            </p>
+            <p
+              id="snake-wait-desc"
+              className="mt-2 text-sm font-semibold leading-snug text-slate-200"
+            >
+              {t("snake.lockedPending")}
+            </p>
+            <p className="mt-3 rounded-xl border border-amber-500/30 bg-amber-950/35 px-3 py-2 text-[13px] font-semibold leading-snug text-amber-100">
+              {t("snake.lockedTease")
+                .replace("{n}", String(SNAKE_CHALLENGE_SCORE))
+                .replace("{pct}", String(SNAKE_PRIZE_PERCENT))}
+            </p>
+            <div
+              className="mt-3 flex items-center justify-center gap-1.5"
+              aria-hidden
+            >
+              <span className="bh-snake-wait-dot h-1.5 w-1.5 rounded-full bg-amber-300" />
+              <span
+                className="bh-snake-wait-dot h-1.5 w-1.5 rounded-full bg-amber-300"
+                style={{ animationDelay: "0.15s" }}
+              />
+              <span
+                className="bh-snake-wait-dot h-1.5 w-1.5 rounded-full bg-amber-300"
+                style={{ animationDelay: "0.3s" }}
+              />
+            </div>
+          </div>
+        </div>
+      ) : showUnlockCue ? (
+        <div
+          className="absolute inset-0 z-30 flex items-center justify-center bg-slate-950/80 px-4 py-5"
+          role="status"
+        >
+          <button
+            type="button"
+            onClick={() => {
+              setShowUnlockCue(false);
+              start();
+            }}
+            className="w-full max-w-[17.5rem] rounded-2xl border border-emerald-400/40 bg-gradient-to-b from-emerald-950 via-slate-950 to-black px-4 py-5 text-center shadow-[0_18px_40px_rgba(0,0,0,0.45)]"
+          >
+            <SpinningBurgerWaitMark />
+            <p className="mt-4 text-base font-extrabold leading-snug text-emerald-100">
+              {t("snake.unlockedTitle")}
+            </p>
+            <p className="mt-2 text-sm font-semibold leading-snug text-slate-200">
+              {t("snake.unlockedBody")}
+            </p>
+            <span className="mt-4 inline-flex w-full items-center justify-center rounded-full bg-primary px-3 py-2 text-sm font-extrabold text-black">
+              {t("snake.play")}
+            </span>
+          </button>
+        </div>
+      ) : null}
     </section>
   );
 }

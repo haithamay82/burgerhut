@@ -693,4 +693,71 @@ html.light .bh-keep-dark .text-white {
     animation: none;
     transform: translateX(31%);
   }
+
+  .bh-snake-wait-ring,
+  .bh-snake-wait-burger,
+  .bh-snake-wait-glow,
+  .bh-snake-wait-dot {
+    animation: none !important;
+  }
+}
+
+@keyframes bhSnakeWaitRingSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes bhSnakeWaitBurgerSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes bhSnakeWaitGlow {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 0.9;
+    transform: scale(1.05);
+  }
+}
+
+@keyframes bhSnakeWaitDot {
+  0%,
+  80%,
+  100% {
+    opacity: 0.25;
+    transform: translateY(0);
+  }
+  40% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+}
+
+.bh-snake-wait-stage {
+  perspective: 720px;
+}
+
+.bh-snake-wait-ring {
+  animation: bhSnakeWaitRingSpin 1.35s linear infinite;
+}
+
+.bh-snake-wait-burger {
+  animation: bhSnakeWaitBurgerSpin 4.5s linear infinite;
+}
+
+.bh-snake-wait-glow {
+  animation: bhSnakeWaitGlow 2.2s ease-in-out infinite;
+}
+
+.bh-snake-wait-dot {
+  animation: bhSnakeWaitDot 1.2s ease-in-out infinite;
 }
