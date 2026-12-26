@@ -171,6 +171,7 @@ export default function SuccessPage() {
   const [cancelOrderId, setCancelOrderId] = useState(null);
   const [fulfillmentStatus, setFulfillmentStatus] = useState(null);
   const [orderTotalForSnake, setOrderTotalForSnake] = useState(null);
+  const [prepEndsAtForSnake, setPrepEndsAtForSnake] = useState(null);
   const [customerGreetingName, setCustomerGreetingName] = useState("");
 
   /** אשראי: שחרור הזמנה לניהול פעם אחת רק אחרי Hyp CCode=0 */
@@ -932,6 +933,13 @@ export default function SuccessPage() {
       const tot = Number(extra.total);
       if (Number.isFinite(tot)) setOrderTotalForSnake(tot);
     }
+    if (extra && Object.prototype.hasOwnProperty.call(extra, "prepEndsAt")) {
+      const ends =
+        extra.prepEndsAt != null && String(extra.prepEndsAt).trim()
+          ? String(extra.prepEndsAt).trim()
+          : null;
+      setPrepEndsAtForSnake(ends);
+    }
   };
 
   const showFoodRatingBlock =
@@ -975,6 +983,7 @@ export default function SuccessPage() {
                 playEnabled={snakePlayEnabled}
                 orderNumber={orderNumberForRating}
                 orderTotal={orderTotalForSnake}
+                prepEndsAt={prepEndsAtForSnake}
               />
             ) : null}
             <Link
@@ -1101,6 +1110,7 @@ export default function SuccessPage() {
                 playEnabled={snakePlayEnabled}
                 orderNumber={orderNumberForRating}
                 orderTotal={orderTotalForSnake}
+                prepEndsAt={prepEndsAtForSnake}
               />
             ) : null}
             {showFoodRatingBlock ? (

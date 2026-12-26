@@ -24,7 +24,10 @@ import {
  *   orderNumber: string | number,
  *   t: (k: string) => string,
  *   className?: string,
- *   onStatus?: (status: string, extra?: { total: number | null }) => void,
+ *   onStatus?: (
+ *     status: string,
+ *     extra?: { total: number | null, prepEndsAt: string | null }
+ *   ) => void,
  *   cancelSecret?: string | null,
  *   orderId?: string | null,
  * }} props
@@ -140,7 +143,14 @@ export default function OrderFulfillmentCustomer({
       }
       if (st && typeof onStatus === "function") {
         const tot = Number(d.total);
-        onStatus(st, { total: Number.isFinite(tot) ? tot : null });
+        const prepEndsAt =
+          f?.prepEndsAt != null && String(f.prepEndsAt).trim()
+            ? String(f.prepEndsAt).trim()
+            : null;
+        onStatus(st, {
+          total: Number.isFinite(tot) ? tot : null,
+          prepEndsAt,
+        });
       }
     } catch {
       setErr(t("orderStatus.errLoad"));

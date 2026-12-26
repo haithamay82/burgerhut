@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocale } from "@/contexts/LocaleContext";
+import { formatCountdown } from "@/utils/orderFulfillment";
 import {
   SNAKE_CHALLENGE_SCORE,
   SNAKE_PRIZE_PERCENT,
@@ -155,11 +156,18 @@ export default function BurgerSnakeGame({
   playEnabled = true,
   orderNumber = "",
   orderTotal = null,
+  prepEndsAt = null,
 }) {
   const { t, locale } = useLocale();
   const stateRef = useRef(initialState());
-  const playEnabledRef = useRef(playEnabled);
-  playEnabledRef.current = playEnabled;
+  const [nowMs, setNowMs] = useState(() => Date.now());
+  const prepEndsMs = Date.parse(String(prepEndsAt || ""));
+  const hasPrepTimer = Number.isFinite(prepEndsMs);
+  const remainingMs = hasPrepTimer ? Math.max(0, prepEndsMs - nowMs) : null;
+  const prepExpired = remainingMs === 0;
+  const canPlay = Boolean(playEnabled) && !prepExpired;
+  const playEnabledRef = useRef(canPlay);
+  playEnabledRef.current = canPlay;
   const prizeRequestRef = useRef(false);
   const [score, setScore] = useState(0);
   const [best, setBest] = useState(0);
@@ -272,12 +280,19 @@ export default function BurgerSnakeGame({
   }, []);
 
   useEffect(() => {
-    if (playEnabled) return;
+    setNowMs(Date.now());
+    if (!hasPrepTimer) return undefined;
+    const id = window.setInterval(() => setNowMs(Date.now()), 1000);
+    return () => window.clearInterval(id);
+  }, [hasPrepTimer, prepEndsAt]);
+
+  useEffect(() => {
+    if (canPlay) return;
     const s = stateRef.current;
     if (!s.running) return;
     s.running = false;
     setRunning(false);
-  }, [playEnabled]);
+  }, [canPlay]);
 
   useEffect(() => {
     if (!playEnabled) {
@@ -421,6 +436,16 @@ export default function BurgerSnakeGame({
       </div>
 
       <div className="relative mx-auto mt-3 w-full max-w-[280px]">
+        {remainingMs != null ? (
+          <div className="mb-1 flex justify-start" dir="ltr">
+            <p
+              className="rounded-md border border-amber-500/40 bg-amber-950/50 px-2 py-0.5 text-[12px] font-extrabold tabular-nums text-amber-100"
+              aria-label={t("snake.prepRemaining")}
+            >
+              {formatCountdown(remainingMs)}
+            </p>
+          </div>
+        ) : null}
         <div
           ref={boardRef}
           dir="ltr"
@@ -583,7 +608,7 @@ export default function BurgerSnakeGame({
         <button
           type="button"
           onClick={start}
-          disabled={!playEnabled}
+          disabled={!canPlay}
           className="rounded-lg border border-primary/50 bg-primary/15 px-3 py-2 text-sm font-semibold text-primary hover:bg-primary/25 disabled:cursor-not-allowed disabled:opacity-40"
         >
           {!running && score === 0 ? t("snake.play") : t("snake.restart")}
@@ -591,7 +616,7 @@ export default function BurgerSnakeGame({
         <button
           type="button"
           onClick={pauseToggle}
-          disabled={!playEnabled || (!running && score === 0)}
+          disabled={!canPlay || (!running && score === 0)}
           className="rounded-lg border border-slate-600 bg-slate-800/80 px-3 py-2 text-sm font-semibold text-gray-100 hover:border-slate-500 disabled:cursor-not-allowed disabled:opacity-40"
         >
           {running ? t("snake.pause") : t("snake.resume")}
@@ -603,7 +628,7 @@ export default function BurgerSnakeGame({
         <button
           type="button"
           aria-label={t("snake.up")}
-          disabled={!playEnabled}
+          disabled={!canPlay}
           onClick={() => {
             if (!playEnabledRef.current) return;
             if (!stateRef.current.running) {
@@ -620,7 +645,7 @@ export default function BurgerSnakeGame({
         <button
           type="button"
           aria-label={t("snake.left")}
-          disabled={!playEnabled}
+          disabled={!canPlay}
           onClick={() => {
             if (!playEnabledRef.current) return;
             if (!stateRef.current.running) {
@@ -636,7 +661,7 @@ export default function BurgerSnakeGame({
         <button
           type="button"
           aria-label={t("snake.down")}
-          disabled={!playEnabled}
+          disabled={!canPlay}
           onClick={() => {
             if (!playEnabledRef.current) return;
             if (!stateRef.current.running) {
@@ -652,7 +677,7 @@ export default function BurgerSnakeGame({
         <button
           type="button"
           aria-label={t("snake.right")}
-          disabled={!playEnabled}
+          disabled={!canPlay}
           onClick={() => {
             if (!playEnabledRef.current) return;
             if (!stateRef.current.running) {
@@ -708,6 +733,20 @@ export default function BurgerSnakeGame({
                 style={{ animationDelay: "0.3s" }}
               />
             </div>
+          </div>
+        </div>
+      ) : playEnabled && prepExpired ? (
+        <div
+          className="absolute inset-0 z-30 flex items-center justify-center bg-slate-950/90 px-4 py-5"
+          role="status"
+        >
+          <div className="w-full max-w-[17.5rem] rounded-2xl border border-amber-400/35 bg-slate-950 px-4 py-5 text-center">
+            <p className="text-base font-extrabold leading-snug text-amber-100">
+              {t("snake.timeUpTitle")}
+            </p>
+            <p className="mt-2 text-sm font-semibold leading-snug text-slate-200">
+              {t("snake.timeUpBody")}
+            </p>
           </div>
         </div>
       ) : showUnlockCue ? (
