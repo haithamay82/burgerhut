@@ -40,6 +40,11 @@ import { bindCustomerOrderPush } from "@/utils/bindCustomerOrderPush";
 import { syncPwaCustomerPushIfGranted } from "@/utils/customerPushClient";
 import OrderFulfillmentCustomer from "@/components/OrderFulfillmentCustomer";
 import BurgerSnakeGame from "@/components/BurgerSnakeGame";
+import {
+  isSnakeGameHiddenForStatus,
+  isSnakeGameOrderEligible,
+  isSnakeGamePlayAllowed,
+} from "@/utils/snakeGameEligibility";
 import Link from "next/link";
 
 function deferredCouponClaimStorageKey(orderNumber, code) {
@@ -165,6 +170,7 @@ export default function SuccessPage() {
   const [customerCancelSecret, setCustomerCancelSecret] = useState(null);
   const [cancelOrderId, setCancelOrderId] = useState(null);
   const [fulfillmentStatus, setFulfillmentStatus] = useState(null);
+  const [orderTotalForSnake, setOrderTotalForSnake] = useState(null);
   const [customerGreetingName, setCustomerGreetingName] = useState("");
 
   /** אשראי: שחרור הזמנה לניהול פעם אחת רק אחרי Hyp CCode=0 */
@@ -918,10 +924,14 @@ export default function SuccessPage() {
     fulfillmentStatus === "ready" ||
     fulfillmentStatus === "delivered";
 
-  const handleFulfillmentStatus = (st) => {
+  const handleFulfillmentStatus = (st, extra) => {
     const s = String(st || "");
     if (s) setFulfillmentStatus(s);
     if (s === "cancelled") setResumeOrderGone(true);
+    if (extra && extra.total != null) {
+      const tot = Number(extra.total);
+      if (Number.isFinite(tot)) setOrderTotalForSnake(tot);
+    }
   };
 
   const showFoodRatingBlock =
@@ -929,7 +939,11 @@ export default function SuccessPage() {
     !ratingHiddenForNow &&
     !ratingAlreadyDone;
 
-  const showWaitingSnakeGame = Boolean(orderNumberForRating);
+  const showWaitingSnakeGame =
+    Boolean(orderNumberForRating) &&
+    isSnakeGameOrderEligible(orderTotalForSnake) &&
+    !isSnakeGameHiddenForStatus(fulfillmentStatus);
+  const snakePlayEnabled = isSnakeGamePlayAllowed(fulfillmentStatus);
 
   const waSendClasses =
     "flex w-full justify-center rounded-full bg-[#25D366] px-4 py-3 text-center text-base font-extrabold text-white shadow-lg shadow-[#25D366]/40 transition-colors hover:bg-[#20BD5A] ring-2 ring-[#25D366]/80";
@@ -956,7 +970,13 @@ export default function SuccessPage() {
               orderId={cancelOrderId || cardOrder?.orderId || null}
               onStatus={handleFulfillmentStatus}
             />
-            {showWaitingSnakeGame ? <BurgerSnakeGame /> : null}
+            {showWaitingSnakeGame ? (
+              <BurgerSnakeGame
+                playEnabled={snakePlayEnabled}
+                orderNumber={orderNumberForRating}
+                orderTotal={orderTotalForSnake}
+              />
+            ) : null}
             <Link
               href="/"
               onClick={() => enableActiveOrderBrowseMode()}
@@ -1076,7 +1096,13 @@ export default function SuccessPage() {
                 onStatus={handleFulfillmentStatus}
               />
             ) : null}
-            {showWaitingSnakeGame ? <BurgerSnakeGame /> : null}
+            {showWaitingSnakeGame ? (
+              <BurgerSnakeGame
+                playEnabled={snakePlayEnabled}
+                orderNumber={orderNumberForRating}
+                orderTotal={orderTotalForSnake}
+              />
+            ) : null}
             {showFoodRatingBlock ? (
               <div className="flex w-full justify-center">
                 <FoodRatingCard

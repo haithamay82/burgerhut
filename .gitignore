@@ -27,6 +27,9 @@ Thumbs.db
 
 # Local order log (do not commit customer data)
 data/orders.json
+# Local coupon / snake-challenge fallback files
+data/coupons.json
+data/snake-challenge.json
 # Slider list when using file fallback — must not override production KV in deploy
 data/home-slider.json
 data/home-slider-uploads/

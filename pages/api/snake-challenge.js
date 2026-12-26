@@ -2,10 +2,14 @@ import {
   getSnakeChallengeWinners,
   incrementSnakeChallengeWinners,
 } from "@/lib/snakeChallengeStore";
+import {
+  getSnakePrizeCoupon,
+  issueSnakePrizeCoupon,
+} from "@/lib/snakePrizeCoupon";
 
 /**
- * GET  — מספר מי שצלחו את אתגר ה־40
- * POST — דיווח על הצלחה (ניקוד 40) — מגדיל את המונה ב־1
+ * GET  — מספר מי שצלחו את האתגר, ואם נשלח ?on= קופון קיים להזמנה
+ * POST — ניקוד 40 בהזמנה מאושרת: קופון 20% לשימוש בהזמנה הבאה
  */
 export default async function handler(req, res) {
   res.setHeader(
@@ -15,16 +19,37 @@ export default async function handler(req, res) {
 
   if (req.method === "GET") {
     const winners = await getSnakeChallengeWinners();
-    return res.status(200).json({ ok: true, winners });
+    const onRaw = req.query?.on;
+    const on =
+      typeof onRaw === "string"
+        ? onRaw.trim()
+        : Array.isArray(onRaw)
+          ? String(onRaw[0] || "").trim()
+          : "";
+    const coupon = on ? await getSnakePrizeCoupon(on) : null;
+    return res.status(200).json({ ok: true, winners, coupon });
   }
 
   if (req.method === "POST") {
     const score = Number(req.body?.score);
+    const orderNumber = String(req.body?.orderNumber || "").trim();
     if (!Number.isFinite(score) || score < 40) {
       return res.status(400).json({ ok: false, error: "invalid_score" });
     }
-    const winners = await incrementSnakeChallengeWinners();
-    return res.status(200).json({ ok: true, winners });
+    const issued = await issueSnakePrizeCoupon(orderNumber);
+    if (!issued.ok) {
+      const status = issued.error === "not_found" ? 404 : 400;
+      return res.status(status).json({ ok: false, error: issued.error });
+    }
+    const winners = issued.created
+      ? await incrementSnakeChallengeWinners()
+      : await getSnakeChallengeWinners();
+    return res.status(200).json({
+      ok: true,
+      winners,
+      created: Boolean(issued.created),
+      coupon: issued.coupon,
+    });
   }
 
   res.setHeader("Allow", "GET, POST");

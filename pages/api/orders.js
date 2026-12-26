@@ -30,7 +30,7 @@ import { isOrderingAllowedAt } from "@/utils/orderingHours";
 import { isValidScheduledReadyAt } from "@/utils/orderFulfillment";
 import { getBusinessHours } from "@/lib/businessHoursStore";
 import { isManualStoreClosedNow } from "@/lib/storeCloseStore";
-import { redis, isRedisConfigured } from "@/lib/redis";
+import { readCouponByCode, writeCoupon } from "@/lib/couponStore";
 import {
   authorizeAdminOnly,
   authorizeAdminOrEmployee,
@@ -202,11 +202,8 @@ export default async function handler(req, res) {
     let couponToConsume = null;
     const code = String(couponCode || "").trim().toUpperCase();
     if (code) {
-      if (!isRedisConfigured() || !redis) {
-        return res.status(503).json({ ok: false, error: "coupon_invalid" });
-      }
       try {
-        const coupon = await redis.get(`coupon:${code}`);
+        const coupon = await readCouponByCode(code);
         if (!coupon) return res.status(400).json({ ok: false, error: "coupon_invalid" });
         if (coupon.used) return res.status(400).json({ ok: false, error: "coupon_used" });
         if (Date.now() > Number(coupon.expiresAt || 0)) {
@@ -267,9 +264,7 @@ export default async function handler(req, res) {
     }
 
     const shouldConsumeCouponNow =
-      couponToConsume &&
-      redis &&
-      !Boolean(deferCouponConsume);
+      couponToConsume && !Boolean(deferCouponConsume);
 
     if (shouldConsumeCouponNow) {
       try {
@@ -279,9 +274,7 @@ export default async function handler(req, res) {
           usedAt: Date.now(),
           usedByOrderNumber: String(row.orderNumber ?? "").trim(),
         };
-        await redis.set(`coupon:${String(couponToConsume.code || "").toUpperCase()}`, nextCoupon, {
-          ex: 60 * 60 * 24 * 30,
-        });
+        await writeCoupon(nextCoupon);
       } catch {
         /* ignore coupon write failure after order creation */
       }

@@ -1,17 +1,11 @@
 import { findOrderByOrderNumber } from "@/lib/ordersStore";
-import { redis, isRedisConfigured } from "@/lib/redis";
-
-const TTL_SECONDS = 60 * 60 * 24 * 30;
+import { readCouponByCode, writeCoupon } from "@/lib/couponStore";
 
 export default async function handler(req, res) {
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");
     return res.status(405).json({ ok: false, error: "method_not_allowed" });
   }
-  if (!isRedisConfigured() || !redis) {
-    return res.status(503).json({ ok: false, error: "redis_not_configured" });
-  }
-
   const body = req.body || {};
   const code = String(body.code || "").trim().toUpperCase();
   const orderNumber = body.orderNumber;
@@ -42,7 +36,7 @@ export default async function handler(req, res) {
       return res.status(400).json({ ok: false, error: "order_channel_not_deferred" });
     }
 
-    const coupon = await redis.get(`coupon:${code}`);
+    const coupon = await readCouponByCode(code);
     if (!coupon) {
       return res.status(404).json({ ok: false, error: "coupon_invalid" });
     }
@@ -67,7 +61,7 @@ export default async function handler(req, res) {
       usedAt: Date.now(),
       usedByOrderNumber: String(order.orderNumber ?? "").trim(),
     };
-    await redis.set(`coupon:${code}`, nextCoupon, { ex: TTL_SECONDS });
+    await writeCoupon(nextCoupon);
     return res.status(200).json({ ok: true });
   } catch (e) {
     return res.status(500).json({

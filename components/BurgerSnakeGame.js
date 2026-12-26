@@ -1,5 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocale } from "@/contexts/LocaleContext";
+import {
+  SNAKE_PRIZE_PERCENT,
+  snakePrizeValueNis,
+} from "@/utils/snakeGameEligibility";
 
 const COLS = 14;
 const ROWS = 14;
@@ -7,7 +11,6 @@ const TICK_MS = 160;
 /** אורך מינימלי: ראש + 3 חלקים */
 const MIN_LEN = 4;
 const CHALLENGE_SCORE = 40;
-const WIN_LOCAL_KEY = "bh_snake_challenge_won";
 
 const DIRS = {
   ArrowUp: { x: 0, y: -1 },
@@ -125,20 +128,30 @@ function initialState() {
 /**
  * משחק נחש שאוכל המבורגר — להמתנה בזמן הכנת הזמנה.
  */
-export default function BurgerSnakeGame({ className = "" }) {
-  const { t } = useLocale();
+export default function BurgerSnakeGame({
+  className = "",
+  playEnabled = true,
+  orderNumber = "",
+  orderTotal = null,
+}) {
+  const { t, locale } = useLocale();
   const stateRef = useRef(initialState());
+  const playEnabledRef = useRef(playEnabled);
+  playEnabledRef.current = playEnabled;
+  const prizeRequestRef = useRef(false);
   const [score, setScore] = useState(0);
   const [best, setBest] = useState(0);
   const [running, setRunning] = useState(false);
   const [frame, setFrame] = useState(0);
   const [winners, setWinners] = useState(null);
   const [showWin, setShowWin] = useState(false);
+  const [prizeCoupon, setPrizeCoupon] = useState(null);
+  const [prizeLoading, setPrizeLoading] = useState(false);
+  const [prizeError, setPrizeError] = useState(false);
+  const [copied, setCopied] = useState(false);
   const boardRef = useRef(null);
-
-  const winWaUrl = `https://wa.me/972504847599?text=${encodeURIComponent(
-    t("snake.winWaMessage")
-  )}`;
+  const prizeValue = snakePrizeValueNis(orderTotal);
+  const orderOn = String(orderNumber || "").trim();
 
   const bump = useCallback(() => setFrame((n) => n + 1), []);
 
@@ -148,51 +161,77 @@ export default function BurgerSnakeGame({ className = "" }) {
     stateRef.current.pendingDir = next;
   }, []);
 
-  const reportChallengeWin = useCallback(async () => {
-    if (typeof window === "undefined") return;
-    try {
-      if (window.localStorage.getItem(WIN_LOCAL_KEY) === "1") {
-        const r = await fetch("/api/snake-challenge", { cache: "no-store" });
-        const d = await r.json().catch(() => ({}));
-        if (r.ok && Number.isFinite(Number(d.winners))) {
-          setWinners(Number(d.winners));
-        }
-        return;
-      }
-    } catch {
-      /* continue to report */
+  const applyPrizePayload = useCallback((d) => {
+    if (Number.isFinite(Number(d?.winners))) {
+      setWinners(Number(d.winners));
     }
+    const coupon = d?.coupon;
+    if (coupon && String(coupon.code || "").trim()) {
+      setPrizeCoupon({
+        code: String(coupon.code).trim().toUpperCase(),
+        value: Number(coupon.value) || 0,
+        percentage: Number(coupon.percentage) || SNAKE_PRIZE_PERCENT,
+        expiresAt: Number(coupon.expiresAt) || 0,
+        used: Boolean(coupon.used),
+      });
+      setPrizeError(false);
+      return true;
+    }
+    return false;
+  }, []);
+
+  const reportChallengeWin = useCallback(async () => {
+    if (!orderOn || prizeRequestRef.current) return;
+    prizeRequestRef.current = true;
+    setPrizeLoading(true);
+    setPrizeError(false);
     try {
       const r = await fetch("/api/snake-challenge", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ score: CHALLENGE_SCORE }),
+        body: JSON.stringify({ score: CHALLENGE_SCORE, orderNumber: orderOn }),
       });
       const d = await r.json().catch(() => ({}));
-      if (r.ok && Number.isFinite(Number(d.winners))) {
-        setWinners(Number(d.winners));
-        try {
-          window.localStorage.setItem(WIN_LOCAL_KEY, "1");
-        } catch {
-          /* ignore */
-        }
+      if (!r.ok || !applyPrizePayload(d)) {
+        setPrizeError(true);
       }
+    } catch {
+      setPrizeError(true);
+    }
+    prizeRequestRef.current = false;
+    setPrizeLoading(false);
+  }, [applyPrizePayload, orderOn]);
+
+  const copyPrizeCode = useCallback(async () => {
+    const code = String(prizeCoupon?.code || "").trim();
+    if (!code || typeof navigator === "undefined" || !navigator.clipboard) return;
+    try {
+      await navigator.clipboard.writeText(code);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
     } catch {
       /* ignore */
     }
-  }, []);
+  }, [prizeCoupon?.code]);
+
+  const formatPrizeDate = useCallback(
+    (ts) => {
+      const d = new Date(Number(ts) || Date.now());
+      const intlLocale = locale === "ar" ? "ar-EG" : "he-IL";
+      return new Intl.DateTimeFormat(intlLocale, {
+        day: "2-digit",
+        month: "2-digit",
+        year: "2-digit",
+      }).format(d);
+    },
+    [locale]
+  );
 
   const start = useCallback(() => {
+    if (!playEnabledRef.current) return;
     const next = initialState();
     next.best = stateRef.current.best;
     next.running = true;
-    try {
-      next.challengeReported =
-        typeof window !== "undefined" &&
-        window.localStorage.getItem(WIN_LOCAL_KEY) === "1";
-    } catch {
-      next.challengeReported = false;
-    }
     stateRef.current = next;
     setScore(0);
     setBest(next.best);
@@ -202,6 +241,7 @@ export default function BurgerSnakeGame({ className = "" }) {
   }, [bump]);
 
   const pauseToggle = useCallback(() => {
+    if (!playEnabledRef.current) return;
     const s = stateRef.current;
     if (!s.snake.length) return;
     s.running = !s.running;
@@ -209,13 +249,24 @@ export default function BurgerSnakeGame({ className = "" }) {
   }, []);
 
   useEffect(() => {
+    if (playEnabled) return;
+    const s = stateRef.current;
+    if (!s.running) return;
+    s.running = false;
+    setRunning(false);
+  }, [playEnabled]);
+
+  useEffect(() => {
     let cancelled = false;
     void (async () => {
       try {
-        const r = await fetch("/api/snake-challenge", { cache: "no-store" });
+        const qs = orderOn
+          ? `?on=${encodeURIComponent(orderOn)}`
+          : "";
+        const r = await fetch(`/api/snake-challenge${qs}`, { cache: "no-store" });
         const d = await r.json().catch(() => ({}));
-        if (!cancelled && r.ok && Number.isFinite(Number(d.winners))) {
-          setWinners(Number(d.winners));
+        if (!cancelled && r.ok) {
+          applyPrizePayload(d);
         }
       } catch {
         /* ignore */
@@ -224,13 +275,14 @@ export default function BurgerSnakeGame({ className = "" }) {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [applyPrizePayload, orderOn]);
 
   useEffect(() => {
     const onKey = (e) => {
       const dir = DIRS[e.key] || DIRS[String(e.key || "").toLowerCase()];
       if (!dir) return;
       e.preventDefault();
+      if (!playEnabledRef.current) return;
       if (!stateRef.current.running) {
         stateRef.current.running = true;
         setRunning(true);
@@ -244,7 +296,7 @@ export default function BurgerSnakeGame({ className = "" }) {
   useEffect(() => {
     const id = window.setInterval(() => {
       const s = stateRef.current;
-      if (!s.running) return;
+      if (!playEnabledRef.current || !s.running) return;
 
       s.dir = s.pendingDir;
       const head = s.snake[0];
@@ -286,10 +338,7 @@ export default function BurgerSnakeGame({ className = "" }) {
           setRunning(false);
           setShowWin(true);
           playWinSound();
-          if (!s.challengeReported) {
-            s.challengeReported = true;
-            void reportChallengeWin();
-          }
+          void reportChallengeWin();
         }
       } else {
         s.snake = [nextHead, ...body.slice(0, body.length - 1)];
@@ -315,7 +364,9 @@ export default function BurgerSnakeGame({ className = "" }) {
         {t("snake.hint")}
       </p>
       <p className="mt-2 rounded-lg border border-amber-700/40 bg-amber-950/30 px-2.5 py-2 text-sm font-semibold leading-snug text-amber-100">
-        {t("snake.challenge")}
+        {t("snake.challenge")
+          .replace("{pct}", String(SNAKE_PRIZE_PERCENT))
+          .replace("{value}", String(prizeValue || 0))}
       </p>
       <div className="mt-2 flex flex-col items-center gap-1 text-sm">
         <div className="flex items-center justify-center gap-4">
@@ -379,7 +430,16 @@ export default function BurgerSnakeGame({ className = "" }) {
             );
           })}
         </div>
-        {showWin ? (
+        {!playEnabled ? (
+          <div
+            className="absolute inset-0 z-20 flex items-center justify-center rounded-xl bg-slate-950/90 p-3"
+            role="status"
+          >
+            <p className="text-sm font-semibold leading-snug text-amber-100">
+              {t("snake.lockedPending")}
+            </p>
+          </div>
+        ) : showWin ? (
           <div
             className="absolute inset-0 z-20 flex items-center justify-center rounded-xl bg-slate-950/90 p-3"
             role="status"
@@ -388,21 +448,111 @@ export default function BurgerSnakeGame({ className = "" }) {
               <p className="text-sm font-extrabold text-primary">
                 {t("snake.winTitle")}
               </p>
-              <p className="text-sm font-semibold leading-snug text-amber-100">
-                {t("snake.winBody")}
-              </p>
-              <a
-                href={winWaUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex w-full items-center justify-center rounded-full bg-[#25D366] px-3 py-2.5 text-sm font-extrabold text-white shadow-md shadow-[#25D366]/30"
+              {prizeCoupon ? (
+                <>
+                  <p className="text-sm font-semibold leading-snug text-amber-100">
+                    {t("snake.winBody")
+                      .replace("{value}", String(prizeCoupon.value || 0))
+                      .replace(
+                        "{pct}",
+                        String(prizeCoupon.percentage || SNAKE_PRIZE_PERCENT)
+                      )}
+                  </p>
+                  <p className="text-lg font-extrabold tracking-wide text-white">
+                    {prizeCoupon.code}
+                  </p>
+                  {prizeCoupon.expiresAt ? (
+                    <p className="text-xs text-slate-200">
+                      {t("snake.winExpiry").replace(
+                        "{date}",
+                        formatPrizeDate(prizeCoupon.expiresAt)
+                      )}
+                    </p>
+                  ) : null}
+                  {prizeCoupon.used ? (
+                    <p className="text-xs font-semibold text-amber-200">
+                      {t("snake.prizeUsed")}
+                    </p>
+                  ) : null}
+                  <button
+                    type="button"
+                    onClick={() => void copyPrizeCode()}
+                    className="inline-flex w-full items-center justify-center rounded-full border border-emerald-400/50 bg-emerald-900/50 px-3 py-2 text-sm font-extrabold text-emerald-100"
+                  >
+                    {copied ? t("snake.winCopied") : t("snake.winCopy")}
+                  </button>
+                </>
+              ) : prizeError ? (
+                <>
+                  <p className="text-sm font-semibold leading-snug text-amber-100">
+                    {t("snake.winError")}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => void reportChallengeWin()}
+                    className="inline-flex w-full items-center justify-center rounded-full border border-primary/50 bg-primary/20 px-3 py-2 text-sm font-extrabold text-primary"
+                  >
+                    {t("snake.winRetry")}
+                  </button>
+                </>
+              ) : (
+                <p
+                  className="text-sm font-semibold text-amber-100"
+                  aria-busy={prizeLoading}
+                >
+                  {t("snake.winLoading")}
+                </p>
+              )}
+              <button
+                type="button"
+                onClick={() => setShowWin(false)}
+                className="inline-flex w-full items-center justify-center rounded-full border border-slate-500 bg-slate-800 px-3 py-2 text-sm font-semibold text-gray-100"
               >
-                {t("snake.winWaBtn")}
-              </a>
+                {t("snake.winClose")}
+              </button>
             </div>
           </div>
         ) : null}
       </div>
+
+      {prizeCoupon && !showWin ? (
+        <div className="mx-auto mt-3 w-full max-w-[280px] rounded-xl border border-emerald-400/40 bg-emerald-950/40 px-3 py-2 text-center">
+          <p className="text-sm font-extrabold text-emerald-100">
+            {t("snake.prizeReady")}
+          </p>
+          <p className="mt-1 text-sm font-semibold text-amber-100">
+            {t("snake.winBody")
+              .replace("{value}", String(prizeCoupon.value || 0))
+              .replace(
+                "{pct}",
+                String(prizeCoupon.percentage || SNAKE_PRIZE_PERCENT)
+              )}
+          </p>
+          <p className="mt-1 text-lg font-extrabold tracking-wide text-white">
+            {prizeCoupon.code}
+          </p>
+          {prizeCoupon.expiresAt ? (
+            <p className="text-xs text-slate-200">
+              {t("snake.winExpiry").replace(
+                "{date}",
+                formatPrizeDate(prizeCoupon.expiresAt)
+              )}
+            </p>
+          ) : null}
+          {prizeCoupon.used ? (
+            <p className="mt-1 text-xs font-semibold text-amber-200">
+              {t("snake.prizeUsed")}
+            </p>
+          ) : null}
+          <button
+            type="button"
+            onClick={() => void copyPrizeCode()}
+            className="mt-2 inline-flex w-full items-center justify-center rounded-full border border-emerald-400/50 bg-emerald-900/50 px-3 py-2 text-sm font-extrabold text-emerald-100"
+          >
+            {copied ? t("snake.winCopied") : t("snake.winCopy")}
+          </button>
+        </div>
+      ) : null}
 
       <div
         className="mx-auto mt-3 flex w-full max-w-[280px] items-center justify-between gap-3"
@@ -411,14 +561,15 @@ export default function BurgerSnakeGame({ className = "" }) {
         <button
           type="button"
           onClick={start}
-          className="rounded-lg border border-primary/50 bg-primary/15 px-3 py-2 text-sm font-semibold text-primary hover:bg-primary/25"
+          disabled={!playEnabled}
+          className="rounded-lg border border-primary/50 bg-primary/15 px-3 py-2 text-sm font-semibold text-primary hover:bg-primary/25 disabled:cursor-not-allowed disabled:opacity-40"
         >
           {!running && score === 0 ? t("snake.play") : t("snake.restart")}
         </button>
         <button
           type="button"
           onClick={pauseToggle}
-          disabled={!running && score === 0}
+          disabled={!playEnabled || (!running && score === 0)}
           className="rounded-lg border border-slate-600 bg-slate-800/80 px-3 py-2 text-sm font-semibold text-gray-100 hover:border-slate-500 disabled:cursor-not-allowed disabled:opacity-40"
         >
           {running ? t("snake.pause") : t("snake.resume")}
@@ -430,14 +581,16 @@ export default function BurgerSnakeGame({ className = "" }) {
         <button
           type="button"
           aria-label={t("snake.up")}
+          disabled={!playEnabled}
           onClick={() => {
+            if (!playEnabledRef.current) return;
             if (!stateRef.current.running) {
               stateRef.current.running = true;
               setRunning(true);
             }
             setDir({ x: 0, y: -1 });
           }}
-          className="h-[2.75rem] w-[3.3rem] rounded-lg border border-slate-600 bg-slate-800 text-xl text-gray-100 active:bg-slate-700"
+          className="h-[2.75rem] w-[3.3rem] rounded-lg border border-slate-600 bg-slate-800 text-xl text-gray-100 active:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-40"
         >
           ▲
         </button>
@@ -445,42 +598,48 @@ export default function BurgerSnakeGame({ className = "" }) {
         <button
           type="button"
           aria-label={t("snake.left")}
+          disabled={!playEnabled}
           onClick={() => {
+            if (!playEnabledRef.current) return;
             if (!stateRef.current.running) {
               stateRef.current.running = true;
               setRunning(true);
             }
             setDir({ x: -1, y: 0 });
           }}
-          className="h-[2.75rem] w-[3.3rem] rounded-lg border border-slate-600 bg-slate-800 text-xl text-gray-100 active:bg-slate-700"
+          className="h-[2.75rem] w-[3.3rem] rounded-lg border border-slate-600 bg-slate-800 text-xl text-gray-100 active:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-40"
         >
           ◀
         </button>
         <button
           type="button"
           aria-label={t("snake.down")}
+          disabled={!playEnabled}
           onClick={() => {
+            if (!playEnabledRef.current) return;
             if (!stateRef.current.running) {
               stateRef.current.running = true;
               setRunning(true);
             }
             setDir({ x: 0, y: 1 });
           }}
-          className="h-[2.75rem] w-[3.3rem] rounded-lg border border-slate-600 bg-slate-800 text-xl text-gray-100 active:bg-slate-700"
+          className="h-[2.75rem] w-[3.3rem] rounded-lg border border-slate-600 bg-slate-800 text-xl text-gray-100 active:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-40"
         >
           ▼
         </button>
         <button
           type="button"
           aria-label={t("snake.right")}
+          disabled={!playEnabled}
           onClick={() => {
+            if (!playEnabledRef.current) return;
             if (!stateRef.current.running) {
               stateRef.current.running = true;
               setRunning(true);
             }
             setDir({ x: 1, y: 0 });
           }}
-          className="h-[2.75rem] w-[3.3rem] rounded-lg border border-slate-600 bg-slate-800 text-xl text-gray-100 active:bg-slate-700"
+          className="h-[2.75rem] w-[3.3rem] rounded-lg border border-slate-600 bg-slate-800 text-xl text-gray-100 active:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-40"
         >
           ▶
         </button>

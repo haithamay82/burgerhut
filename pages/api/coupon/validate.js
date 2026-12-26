@@ -1,12 +1,9 @@
-import { redis, isRedisConfigured } from "@/lib/redis";
+import { readCouponByCode } from "@/lib/couponStore";
 
 export default async function handler(req, res) {
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");
     return res.status(405).json({ ok: false, error: "method_not_allowed" });
-  }
-  if (!isRedisConfigured() || !redis) {
-    return res.status(503).json({ ok: false, error: "redis_not_configured" });
   }
 
   const body = req.body || {};
@@ -14,7 +11,7 @@ export default async function handler(req, res) {
   if (!code) return res.status(400).json({ ok: false, error: "missing_code" });
 
   try {
-    const coupon = await redis.get(`coupon:${code}`);
+    const coupon = await readCouponByCode(code);
     if (!coupon) return res.status(404).json({ ok: false, error: "invalid" });
     if (coupon.used) return res.status(400).json({ ok: false, error: "already_used" });
     if (Date.now() > Number(coupon.expiresAt || 0)) {

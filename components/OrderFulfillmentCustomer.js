@@ -24,7 +24,7 @@ import {
  *   orderNumber: string | number,
  *   t: (k: string) => string,
  *   className?: string,
- *   onStatus?: (status: string) => void,
+ *   onStatus?: (status: string, extra?: { total: number | null }) => void,
  *   cancelSecret?: string | null,
  *   orderId?: string | null,
  * }} props
@@ -138,7 +138,10 @@ export default function OrderFulfillmentCustomer({
       if (st && !isOpenFulfillmentStatus(st)) {
         clearActiveOrderResume();
       }
-      if (st && typeof onStatus === "function") onStatus(st);
+      if (st && typeof onStatus === "function") {
+        const tot = Number(d.total);
+        onStatus(st, { total: Number.isFinite(tot) ? tot : null });
+      }
     } catch {
       setErr(t("orderStatus.errLoad"));
     }
