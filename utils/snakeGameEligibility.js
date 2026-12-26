@@ -4,6 +4,9 @@ export const SNAKE_GAME_MIN_ORDER_TOTAL_NIS = 200;
 /** קופון הפרס: אחוז מעלות ההזמנה לשימוש בהזמנה הבאה */
 export const SNAKE_PRIZE_PERCENT = 20;
 
+/** יעד ניקוד האתגר. זמנית 5 לבדיקה — להחזיר ל־40 אחרי הבדיקה */
+export const SNAKE_CHALLENGE_SCORE = 5;
+
 /**
  * @param {unknown} total
  * @returns {number}

@@ -6,10 +6,11 @@ import {
   getSnakePrizeCoupon,
   issueSnakePrizeCoupon,
 } from "@/lib/snakePrizeCoupon";
+import { SNAKE_CHALLENGE_SCORE } from "@/utils/snakeGameEligibility";
 
 /**
  * GET  — מספר מי שצלחו את האתגר, ואם נשלח ?on= קופון קיים להזמנה
- * POST — ניקוד 40 בהזמנה מאושרת: קופון 20% לשימוש בהזמנה הבאה
+ * POST — ניקוד האתגר בהזמנה מאושרת: קופון 20% לשימוש בהזמנה הבאה
  */
 export default async function handler(req, res) {
   res.setHeader(
@@ -33,7 +34,7 @@ export default async function handler(req, res) {
   if (req.method === "POST") {
     const score = Number(req.body?.score);
     const orderNumber = String(req.body?.orderNumber || "").trim();
-    if (!Number.isFinite(score) || score < 40) {
+    if (!Number.isFinite(score) || score < SNAKE_CHALLENGE_SCORE) {
       return res.status(400).json({ ok: false, error: "invalid_score" });
     }
     const issued = await issueSnakePrizeCoupon(orderNumber);

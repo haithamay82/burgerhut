@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocale } from "@/contexts/LocaleContext";
 import {
+  SNAKE_CHALLENGE_SCORE,
   SNAKE_PRIZE_PERCENT,
   snakePrizeValueNis,
 } from "@/utils/snakeGameEligibility";
@@ -10,7 +11,7 @@ const ROWS = 14;
 const TICK_MS = 160;
 /** אורך מינימלי: ראש + 3 חלקים */
 const MIN_LEN = 4;
-const CHALLENGE_SCORE = 40;
+const CHALLENGE_SCORE = SNAKE_CHALLENGE_SCORE;
 
 const DIRS = {
   ArrowUp: { x: 0, y: -1 },
@@ -365,6 +366,7 @@ export default function BurgerSnakeGame({
       </p>
       <p className="mt-2 rounded-lg border border-amber-700/40 bg-amber-950/30 px-2.5 py-2 text-sm font-semibold leading-snug text-amber-100">
         {t("snake.challenge")
+          .replace("{n}", String(SNAKE_CHALLENGE_SCORE))
           .replace("{pct}", String(SNAKE_PRIZE_PERCENT))
           .replace("{value}", String(prizeValue || 0))}
       </p>
