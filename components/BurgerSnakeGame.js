@@ -3,7 +3,6 @@ import { useLocale } from "@/contexts/LocaleContext";
 import {
   SNAKE_CHALLENGE_SCORE,
   SNAKE_PRIZE_PERCENT,
-  snakePrizeValueNis,
 } from "@/utils/snakeGameEligibility";
 
 const COLS = 14;
@@ -151,7 +150,6 @@ export default function BurgerSnakeGame({
   const [prizeError, setPrizeError] = useState(false);
   const [copied, setCopied] = useState(false);
   const boardRef = useRef(null);
-  const prizeValue = snakePrizeValueNis(orderTotal);
   const orderOn = String(orderNumber || "").trim();
 
   const bump = useCallback(() => setFrame((n) => n + 1), []);
@@ -367,8 +365,7 @@ export default function BurgerSnakeGame({
       <p className="mt-2 rounded-lg border border-amber-700/40 bg-amber-950/30 px-2.5 py-2 text-sm font-semibold leading-snug text-amber-100">
         {t("snake.challenge")
           .replace("{n}", String(SNAKE_CHALLENGE_SCORE))
-          .replace("{pct}", String(SNAKE_PRIZE_PERCENT))
-          .replace("{value}", String(prizeValue || 0))}
+          .replace("{pct}", String(SNAKE_PRIZE_PERCENT))}
       </p>
       <div className="mt-2 flex flex-col items-center gap-1 text-sm">
         <div className="flex items-center justify-center gap-4">
@@ -453,12 +450,10 @@ export default function BurgerSnakeGame({
               {prizeCoupon ? (
                 <>
                   <p className="text-sm font-semibold leading-snug text-amber-100">
-                    {t("snake.winBody")
-                      .replace("{value}", String(prizeCoupon.value || 0))
-                      .replace(
-                        "{pct}",
-                        String(prizeCoupon.percentage || SNAKE_PRIZE_PERCENT)
-                      )}
+                    {t("snake.winBody").replace(
+                      "{pct}",
+                      String(prizeCoupon.percentage || SNAKE_PRIZE_PERCENT)
+                    )}
                   </p>
                   <p className="text-lg font-extrabold tracking-wide text-white">
                     {prizeCoupon.code}
@@ -523,12 +518,10 @@ export default function BurgerSnakeGame({
             {t("snake.prizeReady")}
           </p>
           <p className="mt-1 text-sm font-semibold text-amber-100">
-            {t("snake.winBody")
-              .replace("{value}", String(prizeCoupon.value || 0))
-              .replace(
-                "{pct}",
-                String(prizeCoupon.percentage || SNAKE_PRIZE_PERCENT)
-              )}
+            {t("snake.winBody").replace(
+              "{pct}",
+              String(prizeCoupon.percentage || SNAKE_PRIZE_PERCENT)
+            )}
           </p>
           <p className="mt-1 text-lg font-extrabold tracking-wide text-white">
             {prizeCoupon.code}

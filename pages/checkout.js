@@ -19,6 +19,7 @@ import { useMenuCatalog } from "@/contexts/MenuCatalogContext";
 import { useOrderingHours } from "@/contexts/OrderingHoursContext";
 import { PAYMENT_METHODS } from "@/utils/payment";
 import { formatIls, lineTotal, safePrice } from "@/utils/cartMoney";
+import { couponDiscountNisForTotal } from "@/lib/coupon";
 import { RESTAURANT_COORDS } from "@/utils/deliveryPricing";
 import {
   PENDING_ORDER_KEY,
@@ -345,11 +346,10 @@ export default function CheckoutPage() {
     return discountedFoodTotal + deliveryFeeNis;
   }, [discountedFoodTotal, form.orderType, deliveryFeeNis]);
 
-  const couponDiscountNis = useMemo(() => {
-    const v = Number(appliedCoupon?.value);
-    if (!Number.isFinite(v) || v <= 0) return 0;
-    return Math.max(0, Math.min(v, baseGrandTotal));
-  }, [appliedCoupon, baseGrandTotal]);
+  const couponDiscountNis = useMemo(
+    () => couponDiscountNisForTotal(appliedCoupon, baseGrandTotal),
+    [appliedCoupon, baseGrandTotal]
+  );
 
   const grandTotal = useMemo(
     () => Math.max(0, baseGrandTotal - couponDiscountNis),
@@ -448,6 +448,9 @@ export default function CheckoutPage() {
       setAppliedCoupon({
         code: String(d.coupon.code || code),
         value: Number(d.coupon.value) || 0,
+        percentage: Number(d.coupon.percentage) || 0,
+        discountMode:
+          String(d.coupon.discountMode || "") === "percent" ? "percent" : "fixed",
         expiresAt: Number(d.coupon.expiresAt) || 0,
       });
       setCouponCodeInput(String(d.coupon.code || code));

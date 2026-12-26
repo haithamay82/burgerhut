@@ -35,6 +35,11 @@ export default async function handler(req, res) {
           code: String(x.code || "").trim().toUpperCase(),
           value: Number(x.value) || 0,
           percentage: Number(x.percentage) || 0,
+          discountMode:
+            String(x.discountMode || "") === "percent" ||
+            String(x.source || "") === "snake_challenge"
+              ? "percent"
+              : "fixed",
           orderId: String(x.orderId || ""),
           sourceOrderNumber: String(x.sourceOrderNumber || "").trim(),
           used: Boolean(x.used),

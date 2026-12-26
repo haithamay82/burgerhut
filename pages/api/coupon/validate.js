@@ -1,3 +1,4 @@
+import { isPercentDiscountCoupon } from "@/lib/coupon";
 import { readCouponByCode } from "@/lib/couponStore";
 
 export default async function handler(req, res) {
@@ -23,6 +24,7 @@ export default async function handler(req, res) {
         code: coupon.code,
         value: coupon.value,
         percentage: coupon.percentage,
+        discountMode: isPercentDiscountCoupon(coupon) ? "percent" : "fixed",
         expiresAt: coupon.expiresAt,
       },
     });

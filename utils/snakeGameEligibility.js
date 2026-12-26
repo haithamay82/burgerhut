@@ -1,21 +1,11 @@
 /** משחק נחש ההמבורגר מוצג רק להזמנות מעל סכום זה */
 export const SNAKE_GAME_MIN_ORDER_TOTAL_NIS = 200;
 
-/** קופון הפרס: אחוז מעלות ההזמנה לשימוש בהזמנה הבאה */
+/** קופון הפרס: אחוז הנחה על ההזמנה הבאה שבה מממשים את הקופון */
 export const SNAKE_PRIZE_PERCENT = 20;
 
 /** יעד ניקוד האתגר. זמנית 5 לבדיקה — להחזיר ל־40 אחרי הבדיקה */
 export const SNAKE_CHALLENGE_SCORE = 5;
-
-/**
- * @param {unknown} total
- * @returns {number}
- */
-export function snakePrizeValueNis(total) {
-  const n = Number(total);
-  if (!Number.isFinite(n) || n <= 0) return 0;
-  return Math.round((n * SNAKE_PRIZE_PERCENT) / 100);
-}
 
 /**
  * @param {unknown} total

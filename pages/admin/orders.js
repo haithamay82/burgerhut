@@ -4698,8 +4698,10 @@ export default function AdminOrdersPage() {
                                     </span>
                                   </div>
                                   <p className="text-gray-300">
-                                    {t("admin.couponValue")}: ₪
-                                    {Number(c.value || 0).toFixed(2)}
+                                    {t("admin.couponValue")}:{" "}
+                                    {String(c.discountMode || "") === "percent"
+                                      ? `${Number(c.percentage || 0)}%`
+                                      : `₪${Number(c.value || 0).toFixed(2)}`}
                                   </p>
                                   <p className="text-[11px] text-gray-500">
                                     {t("admin.couponCreatedAt")}:{" "}
