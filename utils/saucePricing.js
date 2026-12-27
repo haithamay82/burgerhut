@@ -5,13 +5,17 @@ export const FIXED_SAUCE_PRICES = {
   sauce_cheddar: 8,
   sauce_house_regular_large: 10,
   sauce_house_spicy_large: 10,
+  sauce_bbq_large: 10,
+  sauce_sweet_chili_large: 10,
+  sauce_hot_chili_large: 10,
+  sauce_garlic_large: 10,
 };
 
 export const FIXED_PRICE_SAUCE_IDS = new Set(Object.keys(FIXED_SAUCE_PRICES));
 
 /**
  * רוטב ראשון שאינו במחיר קבוע — בחינם. כל רוטב סטנדרטי נוסף — 4₪.
- * צ'דר תמיד 8₪. רוטב הבית גדול (רגיל / חריף) תמיד 10₪.
+ * צ'דר תמיד 8₪. כל רוטב גדול תמיד 10₪.
  * הסדר הוא סדר הבחירה של הלקוח.
  *
  * @param {string[]} selectedOrder

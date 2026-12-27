@@ -100,9 +100,13 @@ export const EXTRA_SAUCES = [
   { id: "sauce_house_spicy", image: "/menu/sauce-house-spicy.png" },
   { id: "sauce_house_spicy_large", image: "/menu/sauce-house-spicy.png" },
   { id: "sauce_bbq", image: "/menu/sauce-bbq.png" },
+  { id: "sauce_bbq_large", image: "/menu/sauce-bbq.png" },
   { id: "sauce_sweet_chili", image: "/menu/sauce-sweet-chili.png" },
+  { id: "sauce_sweet_chili_large", image: "/menu/sauce-sweet-chili.png" },
   { id: "sauce_hot_chili", image: "/menu/sauce-hot-chili.png" },
+  { id: "sauce_hot_chili_large", image: "/menu/sauce-hot-chili.png" },
   { id: "sauce_garlic", image: "/menu/sauce-garlic.png" },
+  { id: "sauce_garlic_large", image: "/menu/sauce-garlic.png" },
   { id: "sauce_cheddar", image: "/menu/sauce-cheddar.png" },
 ];
 
@@ -128,6 +132,7 @@ const IMG_CHICKEN =
   "https://images.pexels.com/photos/1639559/pexels-photo-1639559.jpeg?auto=compress&cs=tinysrgb&w=800";
 const IMG_CRISPY_CHICKEN_BURGER_ADULT = "/menu/crispy-chicken-burger.png";
 const IMG_CRISPY_CHICKEN_BURGER_KIDS = "/menu/crispy-chicken-burger-kids.png";
+const IMG_CRISPY_CHICKEN_TRAY = "/menu/crispy-chicken-tray.jpg";
 const IMG_ONION =
   "https://images.pexels.com/photos/4109134/pexels-photo-4109134.jpeg?auto=compress&cs=tinysrgb&w=800";
 const IMG_DRINK =
@@ -310,6 +315,12 @@ export const MENU_ITEMS = [
     basePrice: 50,
     category: "crispy",
     image: IMG_CRISPY_CHICKEN_BURGER_KIDS,
+  },
+  {
+    id: "crispy-chicken-tray",
+    basePrice: 70,
+    category: "crispy",
+    image: IMG_CRISPY_CHICKEN_TRAY,
   },
   {
     id: "side-fries",

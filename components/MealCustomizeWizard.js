@@ -29,6 +29,13 @@ import {
   LAFFA_PATTY_CHOICES,
   normalizeLaffaPattyGrams,
 } from "@/utils/laffaBurgerPatty";
+import {
+  CRISPY_TRAY_GRAM_CHOICES,
+  crispyTrayExtraNis,
+  crispyTraySizeLabel,
+  isCrispyTrayId,
+  normalizeCrispyTrayGrams,
+} from "@/utils/crispyTray";
 import { useMenuCatalog } from "@/contexts/MenuCatalogContext";
 import { menuItemName, toppingDisplayName } from "@/utils/menuItemLabels";
 import { formatIls } from "@/utils/cartMoney";
@@ -116,6 +123,8 @@ export default function MealCustomizeWizard({
   const [cheeseMode, setCheeseMode] = useState({});
   /** מנות מיוחדים — משקל קציצה בודדת */
   const [specialPattyGrams, setSpecialPattyGrams] = useState(200);
+  /** מגש קריספי — 400 גרם ברירת מחדל */
+  const [crispyTrayGrams, setCrispyTrayGrams] = useState(400);
 
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
@@ -126,6 +135,7 @@ export default function MealCustomizeWizard({
   const blocked = isOutOfStock;
   const isKidsCrispyBurger = item?.id === CRISPY_CHICKEN_KIDS_PRODUCT_ID;
   const isAdultCrispyBurger = item?.id === CRISPY_CHICKEN_BURGER_PRODUCT_ID;
+  const isCrispyTray = isCrispyTrayId(item?.id);
   const toppingChoices = useMemo(() => {
     if (!item) return [];
     if (item.category === "crispy") return crispyMealToppings;
@@ -182,6 +192,7 @@ export default function MealCustomizeWizard({
   /** רוטב על לחמניה: מוסתר בקריספי מבוגרים עם «בלי עגולה», ובקריספי ילדים עם «בלי לחם»; במנות מיוחדים — לא מוצג */
   const showBunSauceOnMeal =
     !isSpecialRestrictedWizard &&
+    !isCrispyTray &&
     (!isAdultCrispyBurger || !adultCrispyBli) &&
     (!isKidsCrispyBurger || kidsBreadChoice !== "none");
 
@@ -264,13 +275,17 @@ export default function MealCustomizeWizard({
         Number(specialPattyGrams) === 220
       ? SPECIAL_PATTY_220_EXTRA_NIS
       : 0;
+  const crispyTrayUpcharge = isCrispyTray
+    ? crispyTrayExtraNis(crispyTrayGrams)
+    : 0;
 
   const unitPrice = item
     ? (Number(item.basePrice) || 0) +
       toppingsPrice +
       saucesPrice +
       saladsPrice +
-      specialPattyUpcharge
+      specialPattyUpcharge +
+      crispyTrayUpcharge
     : 0;
   const drinkOptions = useMemo(
     () =>
@@ -367,6 +382,7 @@ export default function MealCustomizeWizard({
           ? line.adultCrispyBli
           : line.name === t("menu.crispy-chicken-burger.lineNameNoRound")
       );
+      setCrispyTrayGrams(normalizeCrispyTrayGrams(line.crispyTrayGrams));
       setDonenessId(
         String(line.burgerDoneness?.id || "").trim() ||
           DEFAULT_BURGER_DONENESS_ID
@@ -410,6 +426,7 @@ export default function MealCustomizeWizard({
     setQuantity(1);
     setKidsBreadChoice("round");
     setAdultCrispyBli(false);
+    setCrispyTrayGrams(400);
     setSellerNotes("");
     setRequestedDrinkId("");
     setMealFriesSelectedIds([]);
@@ -693,6 +710,12 @@ export default function MealCustomizeWizard({
         : {}),
       ...(isKidsCrispyBurger ? { kidsBreadChoice } : {}),
       ...(isAdultCrispyBurger ? { adultCrispyBli } : {}),
+      ...(isCrispyTray
+        ? {
+            crispyTrayGrams: normalizeCrispyTrayGrams(crispyTrayGrams),
+            sizeLabel: crispyTraySizeLabel(crispyTrayGrams, t),
+          }
+        : {}),
       ...(requestedDrinkId
         ? { requestedDrinkId, requestedDrinkLabel, requestedDrinkPrice }
         : {}),
@@ -864,6 +887,32 @@ export default function MealCustomizeWizard({
             >
               {t("ui.adultCrispyNoRound")}
             </button>
+          </section>
+        ) : null}
+
+        {isCrispyTray ? (
+          <section className="mb-6 space-y-2 text-xs">
+            <h3 className="text-[11px] font-semibold text-gray-300">
+              {t("ui.crispyTrayGrams.title")}
+            </h3>
+            <div className="flex flex-wrap gap-1.5">
+              {CRISPY_TRAY_GRAM_CHOICES.map((opt) => (
+                <button
+                  key={opt.grams}
+                  type="button"
+                  disabled={blocked}
+                  onClick={() => setCrispyTrayGrams(opt.grams)}
+                  className={`rounded-full border px-2.5 py-2 text-[11px] ${
+                    normalizeCrispyTrayGrams(crispyTrayGrams) === opt.grams
+                      ? "border-primary bg-primary/10 text-primary"
+                      : "border-slate-700 text-gray-300"
+                  }`}
+                >
+                  {t(`ui.crispyTrayGrams.${opt.grams}`)}
+                  {opt.extraNis ? ` +₪${opt.extraNis}` : ""}
+                </button>
+              ))}
+            </div>
           </section>
         ) : null}
 

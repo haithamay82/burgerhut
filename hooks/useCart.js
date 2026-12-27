@@ -14,6 +14,10 @@ import {
   normalizeLaffaPattyGrams,
 } from "@/utils/laffaBurgerPatty";
 import {
+  isCrispyTrayId,
+  normalizeCrispyTrayGrams,
+} from "@/utils/crispyTray";
+import {
   readPendingOrderRaw,
   readPersistedCart,
   writePersistedCart,
@@ -98,8 +102,12 @@ export function customizationKey(item) {
         : isLaffaBurgerId(pid)
           ? String(normalizeLaffaPattyGrams(item.specialPattyGrams))
           : "";
+  const trayGrams = isCrispyTrayId(pid)
+    ? String(normalizeCrispyTrayGrams(item.crispyTrayGrams))
+    : "";
   const base = `${pid}|${size}|${variant}|${kidsBread}|${doneness}|${salads}|${tops}|${extras}|${mealFries}|${requestedDrink}|${bun}|${notes}`;
-  return specialPatty ? `${base}|${specialPatty}` : base;
+  const withPatty = specialPatty ? `${base}|${specialPatty}` : base;
+  return trayGrams ? `${withPatty}|${trayGrams}` : withPatty;
 }
 
 function newCartLineId(productId) {
