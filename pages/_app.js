@@ -1,6 +1,13 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
+import { useRouter } from "next/router";
 import "@/styles/globals.css";
-import { CartProvider } from "@/hooks/useCart";
+import { CartProvider, useCart } from "@/hooks/useCart";
+import {
+  isRestorableCustomerOrderPath,
+  readLastCustomerPath,
+  readPendingOrderRaw,
+  writeLastCustomerPath,
+} from "@/utils/customerOrderPersist";
 import { MealWizardProvider } from "@/contexts/MealWizardContext";
 import { LocaleProvider } from "@/contexts/LocaleContext";
 import { ThemeProvider } from "@/contexts/ThemeContext";
@@ -14,6 +21,40 @@ import PwaNotificationPrompt from "@/components/PwaNotificationPrompt";
 
 const SITE_VISIT_STORAGE_KEY = "bh_site_visit_v1";
 const PWA_INSTALL_REPORTED_KEY = "bh_pwa_install_reported_v1";
+
+/** מחזיר לקוח למסך התשלום אם האפליקציה נפתחה מחדש באמצע הזמנה */
+function CustomerOrderResume() {
+  const router = useRouter();
+  const { items, hydrated } = useCart();
+  const didResumeRef = useRef(false);
+
+  useEffect(() => {
+    if (!router.isReady || !hydrated) return;
+    if (!didResumeRef.current) {
+      didResumeRef.current = true;
+      const lastPath = readLastCustomerPath();
+      const hasPending = Boolean(readPendingOrderRaw());
+      if (
+        router.pathname === "/" &&
+        isRestorableCustomerOrderPath(lastPath) &&
+        (items.length || hasPending)
+      ) {
+        void router.replace(lastPath);
+        return;
+      }
+    }
+    writeLastCustomerPath(router.asPath || router.pathname);
+  }, [
+    router,
+    router.isReady,
+    router.asPath,
+    router.pathname,
+    hydrated,
+    items.length,
+  ]);
+
+  return null;
+}
 
 function jerusalemDayKeyClient() {
   return new Date().toLocaleDateString("en-CA", {
@@ -182,6 +223,7 @@ export default function App({ Component, pageProps }) {
       <LocaleProvider>
         <OrderingHoursProvider>
           <CartProvider>
+            <CustomerOrderResume />
             <MenuCatalogProvider>
               <InventoryProvider>
                 <MealWizardProvider>

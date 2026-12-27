@@ -3,10 +3,12 @@ import { useRouter } from "next/router";
 import Layout from "@/components/Layout";
 import { useLocale } from "@/contexts/LocaleContext";
 import { useCart } from "@/hooks/useCart";
+import { SUCCESS_WA_SNAPSHOT_KEY } from "@/utils/checkoutSessionKeys";
 import {
-  PENDING_ORDER_KEY,
-  SUCCESS_WA_SNAPSHOT_KEY,
-} from "@/utils/checkoutSessionKeys";
+  clearCheckoutDraft,
+  clearPendingOrder,
+  readPendingOrderRaw,
+} from "@/utils/customerOrderPersist";
 import { fireCouponRevealAfterWhatsAppCompose } from "@/utils/fireDeferredAdminPushNotify";
 import { consumePendingOrderForCheckoutResume } from "@/utils/checkoutResumeFromPending";
 
@@ -43,7 +45,7 @@ export default function BitPayPage() {
 
   useEffect(() => {
     if (!router.isReady || typeof window === "undefined") return;
-    const raw = window.sessionStorage.getItem(PENDING_ORDER_KEY);
+    const raw = readPendingOrderRaw();
     if (!raw) {
       setWaPendingOk(false);
       return;
@@ -105,7 +107,7 @@ export default function BitPayPage() {
     setIsSendingWa(true);
     setStatus("");
 
-    const raw = window.sessionStorage.getItem(PENDING_ORDER_KEY);
+    const raw = readPendingOrderRaw();
     if (!raw) {
       setStatus(t("bit.errNoSession"));
       setIsSendingWa(false);
@@ -191,7 +193,8 @@ export default function BitPayPage() {
       return;
     }
 
-    window.sessionStorage.removeItem(PENDING_ORDER_KEY);
+    clearPendingOrder();
+    clearCheckoutDraft();
     setWaPendingOk(false);
     setIsSendingWa(false);
     const on = encodeURIComponent(String(orderNumber ?? "").trim());

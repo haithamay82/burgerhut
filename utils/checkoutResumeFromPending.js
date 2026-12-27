@@ -1,7 +1,8 @@
+import { CHECKOUT_RESUME_KEY } from "@/utils/checkoutSessionKeys";
 import {
-  PENDING_ORDER_KEY,
-  CHECKOUT_RESUME_KEY,
-} from "@/utils/checkoutSessionKeys";
+  clearPendingOrder,
+  readPendingOrderRaw,
+} from "@/utils/customerOrderPersist";
 
 /**
  * קורא את הזמנה תלויה מה-session, משחזר טיוטת checkout, ומסיר את המפתח.
@@ -10,7 +11,7 @@ import {
  */
 export function consumePendingOrderForCheckoutResume() {
   if (typeof window === "undefined") return { items: [] };
-  const raw = window.sessionStorage.getItem(PENDING_ORDER_KEY);
+  const raw = readPendingOrderRaw();
   if (!raw) return { items: [] };
   try {
     const p = JSON.parse(raw);
@@ -21,7 +22,7 @@ export function consumePendingOrderForCheckoutResume() {
         JSON.stringify(p.checkoutDraft)
       );
     }
-    window.sessionStorage.removeItem(PENDING_ORDER_KEY);
+    clearPendingOrder();
     return { items };
   } catch {
     return { items: [] };

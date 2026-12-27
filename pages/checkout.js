@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/router";
@@ -22,11 +22,16 @@ import { formatIls, lineTotal, safePrice } from "@/utils/cartMoney";
 import { couponDiscountNisForTotal } from "@/lib/coupon";
 import { RESTAURANT_COORDS } from "@/utils/deliveryPricing";
 import {
-  PENDING_ORDER_KEY,
   CHECKOUT_RESUME_KEY,
   CHECKOUT_SAVED_CONTACT_KEY,
   SUCCESS_WA_SNAPSHOT_KEY,
 } from "@/utils/checkoutSessionKeys";
+import {
+  clearCheckoutDraft,
+  readCheckoutDraft,
+  writeCheckoutDraft,
+  writePendingOrder,
+} from "@/utils/customerOrderPersist";
 import { saveActiveOrderResume } from "@/utils/activeOrderResume";
 import { insufficientPattiesUiMessage } from "@/utils/pattyCheckoutErrorText";
 import {
@@ -105,7 +110,14 @@ export default function CheckoutPage() {
   const router = useRouter();
   const { locale, t } = useLocale();
   const { orderingAllowed, todayScheduledOpen } = useOrderingHours();
-  const { items, total, updateQuantity, removeItem, clearCart } = useCart();
+  const {
+    items,
+    total,
+    updateQuantity,
+    removeItem,
+    clearCart,
+    hydrated: cartHydrated,
+  } = useCart();
   const { isUnavailable, refresh: refreshInventory } = useInventory();
   const { mainMealProductIds, menuItems } = useMenuCatalog();
   const { openMealEditLine } = useMealWizard();
@@ -152,6 +164,8 @@ export default function CheckoutPage() {
   const [appliedCoupon, setAppliedCoupon] = useState(null);
   const [couponBusy, setCouponBusy] = useState(false);
   const [couponMsg, setCouponMsg] = useState("");
+  const [draftReady, setDraftReady] = useState(false);
+  const skipPickupResetRef = useRef(true);
 
   const rawFoodTotal = total;
 
@@ -199,59 +213,107 @@ export default function CheckoutPage() {
     [rawFoodTotal, saucePolicyCreditNis]
   );
 
+  const applyCheckoutDraft = (d) => {
+    if (!d || typeof d !== "object") return;
+    if (d.form && typeof d.form === "object") {
+      const merged = { ...d.form };
+      if (merged.payment !== "card") merged.email = "";
+      if (merged.name && !merged.firstName && !merged.lastName) {
+        const parts = String(merged.name).trim().split(/\s+/);
+        merged.firstName = parts[0] || "";
+        merged.lastName = parts.slice(1).join(" ") || "";
+      }
+      setForm((prev) => ({ ...prev, ...merged }));
+    }
+    if (d.geo && typeof d.geo === "object") {
+      setGeo(
+        emptyGeo({
+          status: d.geo.status ?? "idle",
+          km: d.geo.km ?? null,
+          fee: d.geo.fee ?? null,
+          error: d.geo.error ?? null,
+          routingMode: d.geo.routingMode ?? null,
+          villageId: d.geo.villageId ?? null,
+          villageLabelHe: d.geo.villageLabelHe ?? null,
+          villageLabelAr: d.geo.villageLabelAr ?? null,
+          agreedWithRestaurant: Boolean(d.geo.agreedWithRestaurant),
+        })
+      );
+    }
+    if (Object.prototype.hasOwnProperty.call(d, "deliveryMapPoint")) {
+      setDeliveryMapPoint(d.deliveryMapPoint || null);
+    }
+    if (d.readyWhen === "later" || d.readyWhen === "immediate") {
+      setReadyWhen(d.readyWhen);
+    }
+    if (d.readyTimeLocal != null && String(d.readyTimeLocal).trim() !== "") {
+      setReadyTimeLocal(String(d.readyTimeLocal).trim());
+    }
+    if (d.couponCodeInput != null) {
+      setCouponCodeInput(String(d.couponCodeInput || ""));
+    }
+    if (d.appliedCoupon && typeof d.appliedCoupon === "object") {
+      setAppliedCoupon({
+        code: String(d.appliedCoupon.code || ""),
+        value: Number(d.appliedCoupon.value) || 0,
+        percentage: Number(d.appliedCoupon.percentage) || 0,
+        discountMode:
+          String(d.appliedCoupon.discountMode || "") === "percent"
+            ? "percent"
+            : "fixed",
+        expiresAt: Number(d.appliedCoupon.expiresAt) || 0,
+      });
+    }
+  };
+
   useEffect(() => {
     if (typeof window === "undefined") return;
+    let restored = false;
     const raw = window.sessionStorage.getItem(CHECKOUT_RESUME_KEY);
-    if (!raw) return;
-    try {
-      const d = JSON.parse(raw);
-      if (d.form && typeof d.form === "object") {
-        const merged = { ...d.form };
-        if (merged.payment !== "card") merged.email = "";
-        if (
-          merged.name &&
-          !merged.firstName &&
-          !merged.lastName
-        ) {
-          const parts = String(merged.name).trim().split(/\s+/);
-          merged.firstName = parts[0] || "";
-          merged.lastName = parts.slice(1).join(" ") || "";
-        }
-        setForm((prev) => ({ ...prev, ...merged }));
+    if (raw) {
+      try {
+        applyCheckoutDraft(JSON.parse(raw));
+        restored = true;
+      } catch {
+        /* ignore */
       }
-      if (d.geo && typeof d.geo === "object") {
-        setGeo(
-          emptyGeo({
-            status: d.geo.status ?? "idle",
-            km: d.geo.km ?? null,
-            fee: d.geo.fee ?? null,
-            error: d.geo.error ?? null,
-            routingMode: d.geo.routingMode ?? null,
-            villageId: d.geo.villageId ?? null,
-            villageLabelHe: d.geo.villageLabelHe ?? null,
-            villageLabelAr: d.geo.villageLabelAr ?? null,
-            agreedWithRestaurant: Boolean(d.geo.agreedWithRestaurant),
-          })
-        );
+      try {
+        window.sessionStorage.removeItem(CHECKOUT_RESUME_KEY);
+      } catch {
+        /* ignore */
       }
-      if (Object.prototype.hasOwnProperty.call(d, "deliveryMapPoint")) {
-        setDeliveryMapPoint(d.deliveryMapPoint || null);
-      }
-      if (d.readyWhen === "later" || d.readyWhen === "immediate") {
-        setReadyWhen(d.readyWhen);
-      }
-      if (d.readyTimeLocal != null && String(d.readyTimeLocal).trim() !== "") {
-        setReadyTimeLocal(String(d.readyTimeLocal).trim());
-      }
-    } catch {
-      /* ignore */
     }
-    try {
-      window.sessionStorage.removeItem(CHECKOUT_RESUME_KEY);
-    } catch {
-      /* ignore */
+    if (!restored) {
+      applyCheckoutDraft(readCheckoutDraft());
     }
+    setDraftReady(true);
+    // טיוטה נטענת פעם אחת בכניסה למסך התשלום
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useEffect(() => {
+    if (!draftReady) return;
+    writeCheckoutDraft({
+      ...buildCheckoutDraftSnapshot(
+        form,
+        geo,
+        deliveryMapPoint,
+        readyWhen,
+        readyTimeLocal
+      ),
+      couponCodeInput,
+      appliedCoupon,
+    });
+  }, [
+    draftReady,
+    form,
+    geo,
+    deliveryMapPoint,
+    readyWhen,
+    readyTimeLocal,
+    couponCodeInput,
+    appliedCoupon,
+  ]);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -400,6 +462,10 @@ export default function CheckoutPage() {
   }, [orderingAllowed]);
 
   useEffect(() => {
+    if (skipPickupResetRef.current) {
+      skipPickupResetRef.current = false;
+      return;
+    }
     if (form.orderType === "pickup") {
       setForm((prev) => ({
         ...prev,
@@ -901,6 +967,7 @@ export default function CheckoutPage() {
           cancelSecret: cashCancelSecret,
         });
         clearCart();
+        clearCheckoutDraft();
         router.push(
           `/success?method=cash&on=${encodeURIComponent(
             String(savedOrder?.orderNumber ?? "")
@@ -959,31 +1026,24 @@ export default function CheckoutPage() {
           return;
         }
         if (typeof window !== "undefined") {
-          try {
-            window.sessionStorage.setItem(
-              PENDING_ORDER_KEY,
-              JSON.stringify({
-                customer,
-                items,
-                payment: form.payment,
-                orderNumber: savedOrder?.orderNumber,
-                orderRowId: savedOrder?.id,
-                adminPushConfirmSecret: bitPushSecret || undefined,
-                locale,
-                waGrandTotal: persistTotal,
-                couponRewardBaseNis,
-                checkoutDraft: buildCheckoutDraftSnapshot(
-                  form,
-                  geo,
-                  deliveryMapPoint,
-                  readyWhen,
-                  readyTimeLocal
-                ),
-              })
-            );
-          } catch {
-            /* ignore */
-          }
+          writePendingOrder({
+            customer,
+            items,
+            payment: form.payment,
+            orderNumber: savedOrder?.orderNumber,
+            orderRowId: savedOrder?.id,
+            adminPushConfirmSecret: bitPushSecret || undefined,
+            locale,
+            waGrandTotal: persistTotal,
+            couponRewardBaseNis,
+            checkoutDraft: buildCheckoutDraftSnapshot(
+              form,
+              geo,
+              deliveryMapPoint,
+              readyWhen,
+              readyTimeLocal
+            ),
+          });
         }
 
         saveActiveOrderResume({
@@ -1051,33 +1111,26 @@ export default function CheckoutPage() {
         return;
       }
       if (typeof window !== "undefined") {
-        try {
-          window.sessionStorage.setItem(
-            PENDING_ORDER_KEY,
-            JSON.stringify({
-              customer,
-              items,
-              payment: form.payment,
-              orderNumber: savedCardOrder?.orderNumber,
-              orderRowId: savedCardOrder?.id,
-              adminPushConfirmSecret: cardPushSecret || undefined,
-              locale,
-              waGrandTotal: persistTotal,
-              couponRewardBaseNis,
-              cardOnlinePayAmount: onlinePayAmount,
-              cardUniqueId: orderId,
-              checkoutDraft: buildCheckoutDraftSnapshot(
-                form,
-                geo,
-                deliveryMapPoint,
-                readyWhen,
-                readyTimeLocal
-              ),
-            })
-          );
-        } catch {
-          /* ignore */
-        }
+        writePendingOrder({
+          customer,
+          items,
+          payment: form.payment,
+          orderNumber: savedCardOrder?.orderNumber,
+          orderRowId: savedCardOrder?.id,
+          adminPushConfirmSecret: cardPushSecret || undefined,
+          locale,
+          waGrandTotal: persistTotal,
+          couponRewardBaseNis,
+          cardOnlinePayAmount: onlinePayAmount,
+          cardUniqueId: orderId,
+          checkoutDraft: buildCheckoutDraftSnapshot(
+            form,
+            geo,
+            deliveryMapPoint,
+            readyWhen,
+            readyTimeLocal
+          ),
+        });
         saveActiveOrderResume({
           orderNumber: savedCardOrder?.orderNumber,
           method: "card",
@@ -1113,7 +1166,7 @@ export default function CheckoutPage() {
         </div>
       </section>
 
-      {!items.length ? (
+      {!cartHydrated ? null : !items.length ? (
         <p className="rounded-xl border border-slate-800 bg-slate-900/60 p-4 text-sm text-gray-400">
           {t("checkout.emptyCart")}
         </p>

@@ -1,4 +1,11 @@
-import { createContext, useContext, useMemo, useState } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useState,
+} from "react";
 import { sumCartLines } from "@/utils/cartMoney";
 import { INVENTORY_MANAGED_SALAD_IDS } from "@/utils/menuData";
 import { mealFriesCustomizationKeyFromLine } from "@/utils/mealFriesChoices";
@@ -6,6 +13,14 @@ import {
   isLaffaBurgerId,
   normalizeLaffaPattyGrams,
 } from "@/utils/laffaBurgerPatty";
+import {
+  readPendingOrderRaw,
+  readPersistedCart,
+  writePersistedCart,
+} from "@/utils/customerOrderPersist";
+
+const useIsomorphicLayoutEffect =
+  typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 const CartContext = createContext(null);
 
@@ -96,6 +111,35 @@ function newCartLineId(productId) {
 
 export function CartProvider({ children }) {
   const [items, setItems] = useState([]);
+  const [hydrated, setHydrated] = useState(false);
+
+  useIsomorphicLayoutEffect(() => {
+    const saved = readPersistedCart();
+    if (saved.length) {
+      setItems(saved);
+    } else {
+      try {
+        const pendingRaw = readPendingOrderRaw();
+        const pending = pendingRaw ? JSON.parse(pendingRaw) : null;
+        if (Array.isArray(pending?.items) && pending.items.length) {
+          setItems(
+            pending.items.map((item) => ({
+              ...item,
+              quantity: Math.max(1, Number(item.quantity) || 1),
+            }))
+          );
+        }
+      } catch {
+        /* ignore */
+      }
+    }
+    setHydrated(true);
+  }, []);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    writePersistedCart(items);
+  }, [items, hydrated]);
 
   const addItem = (item) => {
     setItems((prev) => {
@@ -189,7 +233,8 @@ export function CartProvider({ children }) {
     replaceCartLine,
     clearCart,
     replaceCart,
-    total
+    total,
+    hydrated,
   };
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;

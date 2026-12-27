@@ -9,13 +9,16 @@ import {
   buildSuccessPageMatchKey,
   clearCardSuccessSnapshot,
   hasValidCardSuccessSnapshot,
-  PENDING_ORDER_KEY,
   readCardSuccessSnapshotRaw,
   readSuccessWaRestoreRaw,
   SUCCESS_WA_SENT_KEY,
   SUCCESS_WA_SNAPSHOT_KEY,
   writeSuccessWaRestore,
 } from "@/utils/checkoutSessionKeys";
+import {
+  clearCheckoutDraft,
+  clearPendingOrder,
+} from "@/utils/customerOrderPersist";
 import {
   fireCouponRevealAfterWhatsAppCompose,
   fireDeferredAdminPushNotify,
@@ -241,7 +244,8 @@ export default function SuccessPage() {
     if (!router.isReady || typeof window === "undefined") return;
     if (payDoneMarker) {
       try {
-        window.sessionStorage.removeItem(PENDING_ORDER_KEY);
+        clearPendingOrder();
+        clearCheckoutDraft();
       } catch {
         /* ignore */
       }

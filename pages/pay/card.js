@@ -3,10 +3,8 @@ import { useRouter } from "next/router";
 import Layout from "@/components/Layout";
 import { useLocale } from "@/contexts/LocaleContext";
 import { useCart } from "@/hooks/useCart";
-import {
-  PENDING_ORDER_KEY,
-  writeCardSuccessSnapshot,
-} from "@/utils/checkoutSessionKeys";
+import { writeCardSuccessSnapshot } from "@/utils/checkoutSessionKeys";
+import { readPendingOrderRaw } from "@/utils/customerOrderPersist";
 import { buildCardOrderDetailsFromItems } from "@/utils/cardOrderDetails";
 import { consumePendingOrderForCheckoutResume } from "@/utils/checkoutResumeFromPending";
 import { computeInvoiceDeliveryPrefs } from "@/lib/hypPayProtocol";
@@ -23,7 +21,7 @@ export default function CardPayPage() {
 
   useEffect(() => {
     if (!router.isReady || typeof window === "undefined") return;
-    const raw = window.sessionStorage.getItem(PENDING_ORDER_KEY);
+    const raw = readPendingOrderRaw();
     if (!raw) {
       setSessionErr(t("card.errNoSession"));
       return;
