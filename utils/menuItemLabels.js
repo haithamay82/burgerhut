@@ -4,6 +4,10 @@
  * @param {'he'|'ar'} locale
  */
 export function menuItemName(item, t, locale) {
+  if (isLaffaBurgerId(item?.id)) {
+    const renamed = t("menu.laffaburger.name");
+    if (renamed && renamed !== "menu.laffaburger.name") return renamed;
+  }
   if (locale === "ar" && item.nameAr) return item.nameAr;
   if (locale === "he" && item.nameHe) return item.nameHe;
   if (item.nameHe) return item.nameHe;
@@ -30,6 +34,7 @@ export function toppingDisplayName(row, t, locale) {
 
 import { specialPattyGramsDefaultForStock } from "@/utils/specialBurgerDefaults";
 import { applySpecialPattyGramsToMealDescription } from "@/utils/specialBurgerMealDescription";
+import { isLaffaBurgerId } from "@/utils/laffaBurgerPatty";
 
 /**
  * @param {{ id: string, category?: string, descHe?: string, descAr?: string }} item

@@ -1,4 +1,4 @@
-/** בורגר לפה — מנה מותאמת בקטלוג, קטגוריית בורגרים. */
+/** טורטיה בורגר — מנה מותאמת בקטלוג, קטגוריית בורגרים. */
 export const LAFFA_BURGER_ID = "laffaburger";
 
 export const LAFFA_PATTY_CHOICES = [
