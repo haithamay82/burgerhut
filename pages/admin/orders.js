@@ -67,6 +67,7 @@ import {
 } from "@/utils/adminKitchenPrepAppend";
 import { aggregateMealFriesCartSummary } from "@/utils/mealFriesCartSummary";
 import {
+  ensureFreshAdminWebPush,
   getAdminLocalPushSubscribed,
   subscribeAdminWebPush,
   syncAdminWebPushToServer,
@@ -1755,10 +1756,20 @@ export default function AdminOrdersPage() {
       });
       const d = await r.json().catch(() => ({}));
       if (r.ok && d.ok) {
+        const last = d.lastResult && typeof d.lastResult === "object" ? d.lastResult : null;
         setAdminPushServerStatus({
           vapidConfigured: Boolean(d.vapidConfigured),
           redisConfigured: Boolean(d.redisConfigured),
           subscriptionCount: Number(d.subscriptionCount) || 0,
+          lastResult: last
+            ? {
+                sent: Number(last.sent) || 0,
+                failed: Number(last.failed) || 0,
+                removed: Number(last.removed) || 0,
+                kind: String(last.kind || "order"),
+                at: Number(last.at) || 0,
+              }
+            : null,
         });
       } else {
         setAdminPushServerStatus(null);
@@ -1828,23 +1839,22 @@ export default function AdminOrdersPage() {
     if (!s) return;
     let cancelled = false;
     void (async () => {
-      const local = await getAdminLocalPushSubscribed();
+      const r = await ensureFreshAdminWebPush(s);
       if (cancelled) return;
-      if (!local) {
-        const sub = await subscribeAdminWebPush(s);
-        if (!cancelled && sub.ok) {
-          setAdminLocalPushSubscribed(true);
-          void refreshAdminPushServerStatus();
-        }
+      if (r.ok) {
+        setAdminLocalPushSubscribed(true);
+        if (r.refreshed) setAdminPushMsg(t("admin.pushRefreshed"));
+        void refreshAdminPushServerStatus();
         return;
       }
-      const r = await syncAdminWebPushToServer(s);
-      if (!cancelled && r.ok) void refreshAdminPushServerStatus();
+      const local = await getAdminLocalPushSubscribed();
+      if (!cancelled) setAdminLocalPushSubscribed(local);
+      if (!cancelled) void refreshAdminPushServerStatus();
     })();
     return () => {
       cancelled = true;
     };
-  }, [loaded, adminClientReady, secret, notifyPermissionNonce, refreshAdminPushServerStatus]);
+  }, [loaded, adminClientReady, secret, notifyPermissionNonce, refreshAdminPushServerStatus, t]);
 
   const ordersRef = useRef(orders);
   useEffect(() => {
@@ -2022,11 +2032,22 @@ export default function AdminOrdersPage() {
         }
         return;
       }
-      if (Number(d.sent) > 0) {
-        setAdminPushMsg(
-          t("admin.pushTestOk").replace("{n}", String(d.sent))
-        );
-      } else if (Number(d.removed) > 0) {
+      const sent = Number(d.sent) || 0;
+      const failed = Number(d.failed) || 0;
+      const removed = Number(d.removed) || 0;
+      if (sent > 0 || failed > 0) {
+        let msg = t("admin.pushTestResult")
+          .replace("{sent}", String(sent))
+          .replace("{failed}", String(failed));
+        if (removed > 0) {
+          msg += t("admin.pushLastResultRemoved").replace(
+            "{removed}",
+            String(removed)
+          );
+        }
+        setAdminPushMsg(msg);
+        if (sent === 0 && removed > 0) setAdminLocalPushSubscribed(false);
+      } else if (removed > 0) {
         setAdminPushMsg(t("admin.pushTestStale"));
         setAdminLocalPushSubscribed(false);
       } else {
@@ -3418,6 +3439,42 @@ export default function AdminOrdersPage() {
                         String(adminPushServerStatus.subscriptionCount)
                       )}
                   </p>
+                  {adminPushServerStatus.lastResult?.at ? (
+                    <p className="text-[11px] leading-snug text-gray-300">
+                      {t("admin.pushLastResult")
+                        .replace(
+                          "{kind}",
+                          t(
+                            `admin.pushKind.${adminPushServerStatus.lastResult.kind}`
+                          )
+                        )
+                        .replace(
+                          "{when}",
+                          new Date(
+                            adminPushServerStatus.lastResult.at
+                          ).toLocaleString(locale === "ar" ? "ar" : "he-IL", {
+                            day: "2-digit",
+                            month: "2-digit",
+                            hour: "2-digit",
+                            minute: "2-digit",
+                          })
+                        )
+                        .replace(
+                          "{sent}",
+                          String(adminPushServerStatus.lastResult.sent)
+                        )
+                        .replace(
+                          "{failed}",
+                          String(adminPushServerStatus.lastResult.failed)
+                        )}
+                      {adminPushServerStatus.lastResult.removed > 0
+                        ? t("admin.pushLastResultRemoved").replace(
+                            "{removed}",
+                            String(adminPushServerStatus.lastResult.removed)
+                          )
+                        : ""}
+                    </p>
+                  ) : null}
                   {adminPushServerStatus.redisConfigured && !isEmployee ? (
                     <button
                       type="button"

@@ -919,6 +919,17 @@ const HE = {
   "admin.pushTestFail":
     "הבדיקה נכשלה לכל המנויים. לחצו «עדכן רישום Push (מחדש)».",
   "admin.pushTestErr": "שליחת בדיקת Push נכשלה. נסו שוב.",
+  "admin.pushTestResult":
+    "בדיקה: {sent} מכשירים קיבלו · {failed} נכשלו.",
+  "admin.pushLastResult":
+    "שליחה אחרונה ({kind}, {when}): {sent} מכשירים קיבלו · {failed} נכשלו.",
+  "admin.pushLastResultRemoved": " הוסרו {removed} מנויים לא תקפים.",
+  "admin.pushRefreshed": "רישום ההתראות במכשיר הזה רוענן אוטומטית.",
+  "admin.pushKind.order": "הזמנה",
+  "admin.pushKind.test": "בדיקה",
+  "admin.pushKind.reminder": "תזכורת",
+  "admin.pushKind.cancel": "ביטול",
+  "admin.pushKind.hours": "שעות",
   "admin.customerPushTitle": "הודעות ללקוחות (אפליקציה PWA)",
   "admin.customerPushHint":
     "שליחת Push לכל מי שהתקין את האתר כ-PWA ואישר התראות. אחרי התקנה או בפתיחת האפליקציה מוצג חלון «אפשר התראות» — רק מי שמאשר נרשם כמנוי.",
@@ -2313,6 +2324,17 @@ const AR = {
   "admin.pushTestFail":
     "فشل الاختبار لجميع الاشتراكات. اضغطوا «تحديث تسجيل Push (من جديد)».",
   "admin.pushTestErr": "فشل إرسال اختبار Push. حاولوا مرة أخرى.",
+  "admin.pushTestResult":
+    "الاختبار: {sent} أجهزة استلمت · {failed} فشلت.",
+  "admin.pushLastResult":
+    "آخر إرسال ({kind}، {when}): {sent} أجهزة استلمت · {failed} فشلت.",
+  "admin.pushLastResultRemoved": " أُزيلت {removed} اشتراكات غير صالحة.",
+  "admin.pushRefreshed": "تم تحديث تسجيل الإشعارات على هذا الجهاز تلقائياً.",
+  "admin.pushKind.order": "طلب",
+  "admin.pushKind.test": "اختبار",
+  "admin.pushKind.reminder": "تذكير",
+  "admin.pushKind.cancel": "إلغاء",
+  "admin.pushKind.hours": "ساعات",
   "admin.customerPushTitle": "إشعارات للعملاء (تطبيق PWA)",
   "admin.customerPushHint":
     "إرسال Push لمن ثبّت الموقع كـ PWA ووافق على الإشعارات. بعد التثبيت أو عند فتح التطبيق يظهر «تفعيل الإشعارات» — فقط من يوافق يُسجَّل كمشترك.",

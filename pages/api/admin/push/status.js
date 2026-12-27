@@ -1,6 +1,7 @@
 import {
   countAdminPushSubscriptions,
   isAdminPushStorageConfigured,
+  readAdminPushLastResult,
 } from "@/lib/adminPushSubscriptions";
 import { authorizeAdminOrEmployee } from "@/lib/adminAuth";
 
@@ -29,10 +30,12 @@ export default async function handler(req, res) {
   const vapidConfigured = Boolean(pub && priv);
   const redisConfigured = isAdminPushStorageConfigured();
   const subscriptionCount = await countAdminPushSubscriptions();
+  const lastResult = await readAdminPushLastResult();
   return res.status(200).json({
     ok: true,
     vapidConfigured,
     redisConfigured,
     subscriptionCount,
+    lastResult,
   });
 }

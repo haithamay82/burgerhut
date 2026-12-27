@@ -31,5 +31,6 @@ export default async function handler(req, res) {
     sent: result.sent,
     failed: result.failed,
     removed: result.removed,
+    retried: result.retried || 0,
   });
 }
