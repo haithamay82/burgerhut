@@ -1,4 +1,5 @@
 import { safeQty } from "@/utils/cartMoney";
+import { requestedDrinkQtyFromLine } from "@/utils/requestedDrink";
 
 /**
  * @param {unknown} line
@@ -54,7 +55,7 @@ export function aggregateDrinksCartSummary(items, sortLocale = "he") {
     }
     const drinkId = String(line.requestedDrinkId || "").trim();
     if (drinkId) {
-      add(drinkId, line.requestedDrinkLabel, qty);
+      add(drinkId, line.requestedDrinkLabel, qty * requestedDrinkQtyFromLine(line));
     }
   }
 

@@ -440,6 +440,8 @@ const HE = {
   "ui.mealFries.home-fries-spicy": "הום פרייז חריף",
   "ui.addDrinkQuestion": "להוסיף שתיה?",
   "ui.addDrinkSelectPlaceholder": "בחרו משקה מהרשימה",
+  "ui.drinkQtyIncrease": "הוספת עוד מאותו משקה",
+  "ui.drinkQtyDecrease": "הפחתת כמות המשקה",
   "ui.sellerNotes": "הערות למוכר",
   "ui.sellerNotesPh": "למשל: בלי רטבים, אריזה נפרדת…",
 
@@ -1855,6 +1857,8 @@ const AR = {
   "ui.mealFries.home-fries-spicy": "هوم فرايز حار",
   "ui.addDrinkQuestion": "إضافة مشروب؟",
   "ui.addDrinkSelectPlaceholder": "اختروا مشروباً من القائمة",
+  "ui.drinkQtyIncrease": "إضافة المزيد من نفس المشروب",
+  "ui.drinkQtyDecrease": "تقليل كمية المشروب",
   "ui.sellerNotes": "ملاحظات للبائع",
   "ui.sellerNotesPh": "مثلاً: بدون صلصات، تغليف منفصل…",
 

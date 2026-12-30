@@ -19,6 +19,7 @@ import { useMenuCatalog } from "@/contexts/MenuCatalogContext";
 import { useOrderingHours } from "@/contexts/OrderingHoursContext";
 import { PAYMENT_METHODS } from "@/utils/payment";
 import { formatIls, lineTotal, safePrice } from "@/utils/cartMoney";
+import { requestedDrinkDisplayLabel } from "@/utils/requestedDrink";
 import { couponDiscountNisForTotal } from "@/lib/coupon";
 import { RESTAURANT_COORDS } from "@/utils/deliveryPricing";
 import {
@@ -1282,9 +1283,9 @@ export default function CheckoutPage() {
                           : ""}
                       </p>
                     ) : null}
-                    {item.requestedDrinkLabel ? (
+                    {requestedDrinkDisplayLabel(item) ? (
                       <p className="text-[13px] font-medium text-sky-200/90">
-                        {t("wa.drink")}: {item.requestedDrinkLabel}
+                        {t("wa.drink")}: {requestedDrinkDisplayLabel(item)}
                         {Number.isFinite(Number(item.requestedDrinkPrice))
                           ? ` (+₪${formatIls(Number(item.requestedDrinkPrice))})`
                           : ""}

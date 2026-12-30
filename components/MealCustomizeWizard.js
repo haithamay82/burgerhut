@@ -39,6 +39,11 @@ import {
 import { useMenuCatalog } from "@/contexts/MenuCatalogContext";
 import { menuItemName, toppingDisplayName } from "@/utils/menuItemLabels";
 import { formatIls } from "@/utils/cartMoney";
+import {
+  normalizeRequestedDrinkQty,
+  requestedDrinkLineExtra,
+} from "@/utils/requestedDrink";
+import MealDrinkChoices from "@/components/MealDrinkChoices";
 import { computeSaucesCharge, marginalSauceCharge } from "@/utils/saucePricing";
 import { useCart, customizationKey } from "@/hooks/useCart";
 import {
@@ -113,7 +118,7 @@ export default function MealCustomizeWizard({
   const [adultCrispyBli, setAdultCrispyBli] = useState(false);
   const [sellerNotes, setSellerNotes] = useState("");
   const [requestedDrinkId, setRequestedDrinkId] = useState("");
-  const [drinkMenuOpen, setDrinkMenuOpen] = useState(false);
+  const [requestedDrinkQty, setRequestedDrinkQty] = useState(1);
   const [mealFriesSelectedIds, setMealFriesSelectedIds] = useState(
     /** @type {string[]} */ ([])
   );
@@ -313,12 +318,9 @@ export default function MealCustomizeWizard({
   );
   const requestedDrinkPrice = useMemo(() => {
     if (!requestedDrinkId) return 0;
-    return drinkOptions.find((d) => d.id === requestedDrinkId)?.price || 0;
-  }, [requestedDrinkId, drinkOptions]);
-  const selectedDrink = useMemo(
-    () => drinkOptions.find((d) => d.id === requestedDrinkId) || null,
-    [drinkOptions, requestedDrinkId]
-  );
+    const unit = drinkOptions.find((d) => d.id === requestedDrinkId)?.price || 0;
+    return requestedDrinkLineExtra(unit, requestedDrinkQty);
+  }, [requestedDrinkId, requestedDrinkQty, drinkOptions]);
   const finalUnitPrice = unitPrice + mealFriesPrice + requestedDrinkPrice;
 
   const editHydrateKey = useMemo(() => {
@@ -393,7 +395,13 @@ export default function MealCustomizeWizard({
       } else {
         setBunSauceOnBun(true);
       }
-      setRequestedDrinkId(String(line.requestedDrinkId || "").trim());
+      {
+        const drinkId = String(line.requestedDrinkId || "").trim();
+        setRequestedDrinkId(drinkId);
+        setRequestedDrinkQty(
+          drinkId ? normalizeRequestedDrinkQty(line.requestedDrinkQty, true) : 1
+        );
+      }
       setMealFriesSelectedIds(
         normalizeMealFriesExclusiveIds(
           normalizeMealFriesChoicesFromLine(line).map((c) => c.id)
@@ -413,7 +421,6 @@ export default function MealCustomizeWizard({
       } else {
         setSpecialPattyGrams(200);
       }
-      setDrinkMenuOpen(false);
       setIsAdding(false);
       setMealValidateOpen(false);
       setMealValidateMissing([]);
@@ -432,8 +439,8 @@ export default function MealCustomizeWizard({
     setCrispyTrayGrams(400);
     setSellerNotes("");
     setRequestedDrinkId("");
+    setRequestedDrinkQty(1);
     setMealFriesSelectedIds([]);
-    setDrinkMenuOpen(false);
     setIsAdding(false);
     setDonenessId(DEFAULT_BURGER_DONENESS_ID);
     setBunSauceOnBun(true);
@@ -519,9 +526,13 @@ export default function MealCustomizeWizard({
       }
       return next;
     });
-    setRequestedDrinkId((prev) =>
-      prev && isUnavailable(prev) ? "" : prev
-    );
+    setRequestedDrinkId((prev) => {
+      if (prev && isUnavailable(prev)) {
+        setRequestedDrinkQty(1);
+        return "";
+      }
+      return prev;
+    });
   }, [open, unavailableIds, isUnavailable]);
 
   const toggleToppingChoice = (id) => {
@@ -720,7 +731,15 @@ export default function MealCustomizeWizard({
           }
         : {}),
       ...(requestedDrinkId
-        ? { requestedDrinkId, requestedDrinkLabel, requestedDrinkPrice }
+        ? {
+            requestedDrinkId,
+            requestedDrinkLabel,
+            requestedDrinkPrice,
+            requestedDrinkQty: normalizeRequestedDrinkQty(
+              requestedDrinkQty,
+              true
+            ),
+          }
         : {}),
       ...(notesTrim ? { sellerNotes: notesTrim } : {}),
       ...(isLaffaBurger
@@ -1410,88 +1429,25 @@ export default function MealCustomizeWizard({
               })}
             </div>
           </section>
-          <label
-            htmlFor="meal-requested-drink"
-            className="block text-[11px] font-semibold text-gray-300"
-          >
-            {t("ui.addDrinkQuestion")}
-          </label>
-          <div id="meal-requested-drink" className="relative">
-            <button
-              type="button"
-              disabled={blocked}
-              onClick={() => {
-                setDrinkMenuOpen((v) => !v);
-              }}
-              className="flex w-full items-center justify-between rounded-lg border border-slate-700 bg-slate-900/80 px-3 py-2 text-xs text-gray-100 outline-none transition-colors hover:border-primary disabled:opacity-50"
+          <section className="space-y-2" aria-labelledby="meal-requested-drink">
+            <h3
+              id="meal-requested-drink"
+              className="text-[11px] font-semibold text-gray-300"
             >
-              <span className="truncate">
-                {selectedDrink
-                  ? `${selectedDrink.label} (+₪${formatIls(selectedDrink.price)})`
-                  : t("ui.addDrinkSelectPlaceholder")}
-              </span>
-              <span className="text-[10px] text-gray-400">
-                {drinkMenuOpen ? "▲" : "▼"}
-              </span>
-            </button>
-            {drinkMenuOpen ? (
-              <div className="absolute z-20 mt-1 max-h-64 w-full overflow-y-auto rounded-lg border border-slate-700 bg-slate-950/95 shadow-xl">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setRequestedDrinkId("");
-                    setDrinkMenuOpen(false);
-                  }}
-                  className="flex w-full items-center justify-between border-b border-slate-800 px-3 py-2 text-xs text-gray-300 hover:bg-slate-900"
-                >
-                  <span>{t("ui.addDrinkSelectPlaceholder")}</span>
-                </button>
-                {drinkOptions.map((opt) => (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    disabled={opt.unavailable}
-                    onClick={() => {
-                      if (opt.unavailable) return;
-                      setRequestedDrinkId(opt.id);
-                      setDrinkMenuOpen(false);
-                    }}
-                    className={`flex w-full items-center justify-between px-3 py-2 text-xs ${
-                      opt.unavailable
-                        ? "cursor-not-allowed text-gray-500 opacity-60"
-                        : "hover:bg-slate-900"
-                    } ${
-                      !opt.unavailable && requestedDrinkId === opt.id
-                        ? "bg-primary/10 text-primary"
-                        : opt.unavailable
-                          ? ""
-                          : "text-gray-100"
-                    }`}
-                  >
-                    <span className="shrink-0 text-[11px] text-gray-300">
-                      {opt.unavailable ? "" : `+₪${formatIls(opt.price)}`}
-                    </span>
-                    <span className="flex min-w-0 items-center gap-2">
-                      <span className="min-w-0 truncate text-end">
-                        <span className="block truncate">{opt.label}</span>
-                        {opt.unavailable ? (
-                          <span className="block text-[10px] font-semibold text-amber-400/90">
-                            {t("ui.outOfStock")}
-                          </span>
-                        ) : null}
-                      </span>
-                      <img
-                        src={opt.image}
-                        alt=""
-                        className="h-7 w-7 shrink-0 rounded-md border border-slate-700 object-cover"
-                        loading="lazy"
-                      />
-                    </span>
-                  </button>
-                ))}
-              </div>
-            ) : null}
-          </div>
+              {t("ui.addDrinkQuestion")}
+            </h3>
+            <MealDrinkChoices
+              options={drinkOptions}
+              selectedId={requestedDrinkId}
+              qty={requestedDrinkQty}
+              disabled={blocked}
+              t={t}
+              onChange={(id, nextQty) => {
+                setRequestedDrinkId(id);
+                setRequestedDrinkQty(id ? nextQty : 1);
+              }}
+            />
+          </section>
         </div>
 
         <div className="mb-4 space-y-1.5">

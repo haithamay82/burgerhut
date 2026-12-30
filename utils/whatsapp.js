@@ -2,6 +2,7 @@ import { getTranslator, t as tFn } from "@/utils/i18n";
 
 import { cartLineProductId } from "@/hooks/useCart";
 import { formatIls, lineTotal, safeQty } from "@/utils/cartMoney";
+import { requestedDrinkDisplayLabel } from "@/utils/requestedDrink";
 import { MENU_ITEMS } from "@/utils/menuData";
 import { formatCartLineSaladsForOrder } from "@/utils/saladDisplayOrder";
 import { specialBurgerMenuDescription } from "@/utils/specialBurgerMealDescription";
@@ -301,13 +302,14 @@ export function buildWhatsAppOrderText({
       }
     };
     const pushDrink = () => {
-      if (item.requestedDrinkLabel && String(item.requestedDrinkLabel).trim()) {
+      const drinkLabel = requestedDrinkDisplayLabel(item);
+      if (drinkLabel) {
         const drinkPrice =
           Number.isFinite(Number(item.requestedDrinkPrice))
             ? ` (+₪${formatIls(Number(item.requestedDrinkPrice))})`
             : "";
         lines.push(
-          `   ${waBoldLabel(tr("wa.drink"))}: ${String(item.requestedDrinkLabel).trim()}${drinkPrice}`
+          `   ${waBoldLabel(tr("wa.drink"))}: ${drinkLabel}${drinkPrice}`
         );
       }
     };

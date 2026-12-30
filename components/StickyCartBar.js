@@ -20,6 +20,7 @@ import {
   mealCatalogItemForCartLine,
 } from "@/utils/mealCartLineEdit";
 import { formatIls, lineTotal, safePrice } from "@/utils/cartMoney";
+import { requestedDrinkDisplayLabel } from "@/utils/requestedDrink";
 import { sortSaladsForDisplay } from "@/utils/saladDisplayOrder";
 import { specialBurgerMenuDescription } from "@/utils/specialBurgerMealDescription";
 
@@ -219,9 +220,9 @@ export default function StickyCartBar() {
                           : ""}
                       </p>
                     ) : null}
-                    {item.requestedDrinkLabel ? (
+                    {requestedDrinkDisplayLabel(item) ? (
                       <p className="text-[11px] font-medium text-sky-200/90">
-                        {t("wa.drink")}: {item.requestedDrinkLabel}
+                        {t("wa.drink")}: {requestedDrinkDisplayLabel(item)}
                         {Number.isFinite(Number(item.requestedDrinkPrice))
                           ? ` (+₪${formatIls(Number(item.requestedDrinkPrice))})`
                           : ""}

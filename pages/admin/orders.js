@@ -67,6 +67,7 @@ import {
 } from "@/utils/adminKitchenPrepAppend";
 import { aggregateMealFriesCartSummary } from "@/utils/mealFriesCartSummary";
 import { aggregateDrinksCartSummary } from "@/utils/drinksCartSummary";
+import { requestedDrinkDisplayLabel } from "@/utils/requestedDrink";
 import {
   ensureFreshAdminWebPush,
   getAdminLocalPushSubscribed,
@@ -5601,10 +5602,10 @@ export default function AdminOrdersPage() {
                                           : ""}
                                       </p>
                                     ) : null}
-                                    {it.requestedDrinkLabel ? (
+                                    {requestedDrinkDisplayLabel(it) ? (
                                       <p className="text-[11px] text-sky-200/90">
                                         {t("wa.drink")}:{" "}
-                                        {it.requestedDrinkLabel}
+                                        {requestedDrinkDisplayLabel(it)}
                                         {Number.isFinite(
                                           Number(it.requestedDrinkPrice)
                                         )

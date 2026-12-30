@@ -1,5 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
 import { formatIls } from "@/utils/cartMoney";
+import {
+  normalizeRequestedDrinkQty,
+  requestedDrinkLineExtra,
+} from "@/utils/requestedDrink";
+import MealDrinkChoices from "@/components/MealDrinkChoices";
 import { useCart } from "@/hooks/useCart";
 import {
   simulateCartAfterAdd,
@@ -30,7 +35,7 @@ export default function SimpleMenuItemCard({ item }) {
   const [quantity, setQuantity] = useState(1);
   const [sellerNotes, setSellerNotes] = useState("");
   const [requestedDrinkId, setRequestedDrinkId] = useState("");
-  const [drinkMenuOpen, setDrinkMenuOpen] = useState(false);
+  const [requestedDrinkQty, setRequestedDrinkQty] = useState(1);
   const [mealFriesSelectedIds, setMealFriesSelectedIds] = useState(
     /** @type {string[]} */ ([])
   );
@@ -60,6 +65,7 @@ export default function SimpleMenuItemCard({ item }) {
   useEffect(() => {
     if (requestedDrinkId && isUnavailable(requestedDrinkId)) {
       setRequestedDrinkId("");
+      setRequestedDrinkQty(1);
     }
   }, [requestedDrinkId, isUnavailable]);
   const mealFriesRows = useMemo(
@@ -76,12 +82,9 @@ export default function SimpleMenuItemCard({ item }) {
   );
   const requestedDrinkPrice = useMemo(() => {
     if (!requestedDrinkId) return 0;
-    return drinkOptions.find((d) => d.id === requestedDrinkId)?.price || 0;
-  }, [requestedDrinkId, drinkOptions]);
-  const selectedDrink = useMemo(
-    () => drinkOptions.find((d) => d.id === requestedDrinkId) || null,
-    [drinkOptions, requestedDrinkId]
-  );
+    const unit = drinkOptions.find((d) => d.id === requestedDrinkId)?.price || 0;
+    return requestedDrinkLineExtra(unit, requestedDrinkQty);
+  }, [requestedDrinkId, requestedDrinkQty, drinkOptions]);
   const finalUnitPrice =
     (Number(item.basePrice) || 0) + mealFriesPrice + requestedDrinkPrice;
 
@@ -133,7 +136,15 @@ export default function SimpleMenuItemCard({ item }) {
           }
         : {}),
       ...(showSellerNotes && requestedDrinkId
-        ? { requestedDrinkId, requestedDrinkLabel, requestedDrinkPrice }
+        ? {
+            requestedDrinkId,
+            requestedDrinkLabel,
+            requestedDrinkPrice,
+            requestedDrinkQty: normalizeRequestedDrinkQty(
+              requestedDrinkQty,
+              true
+            ),
+          }
         : {}),
       ...(notesTrim ? { sellerNotes: notesTrim } : {}),
     };
@@ -153,8 +164,8 @@ export default function SimpleMenuItemCard({ item }) {
     setQuantity(1);
     setSellerNotes("");
     setRequestedDrinkId("");
+    setRequestedDrinkQty(1);
     setMealFriesSelectedIds([]);
-    setDrinkMenuOpen(false);
     setTimeout(() => setIsAdding(false), 300);
   };
 
@@ -254,87 +265,25 @@ export default function SimpleMenuItemCard({ item }) {
               })}
             </div>
           </div>
-          <label
-            htmlFor={`requested-drink-${item.id}`}
-            className="block text-[11px] font-semibold text-bh-muted"
-          >
-            {t("ui.addDrinkQuestion")}
-          </label>
-          <div id={`requested-drink-${item.id}`} className="relative mb-2">
-            <button
-              type="button"
-              disabled={isOutOfStock}
-              onClick={() => {
-                setDrinkMenuOpen((v) => !v);
-              }}
-              className="flex w-full items-center justify-between rounded-lg border border-bh-border-strong bg-bh-card px-2 py-1.5 text-[11px] text-bh-text outline-none transition-colors hover:border-primary disabled:opacity-50"
+          <div className="mb-2 space-y-1.5">
+            <p
+              id={`requested-drink-${item.id}`}
+              className="text-[11px] font-semibold text-bh-muted"
             >
-              <span className="truncate">
-                {selectedDrink
-                  ? `${selectedDrink.label} (+₪${formatIls(selectedDrink.price)})`
-                  : t("ui.addDrinkSelectPlaceholder")}
-              </span>
-              <span className="text-[10px] text-bh-faint">
-                {drinkMenuOpen ? "▲" : "▼"}
-              </span>
-            </button>
-            {drinkMenuOpen ? (
-              <div className="absolute z-20 mt-1 max-h-64 w-full overflow-y-auto rounded-lg border border-bh-border-strong bg-bh-elevated/95 shadow-xl">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setRequestedDrinkId("");
-                    setDrinkMenuOpen(false);
-                  }}
-                  className="flex w-full items-center justify-between border-b border-bh-border px-2 py-1.5 text-[11px] text-bh-muted hover:bg-bh-card"
-                >
-                  <span>{t("ui.addDrinkSelectPlaceholder")}</span>
-                </button>
-                {drinkOptions.map((opt) => (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    disabled={opt.unavailable}
-                    onClick={() => {
-                      if (opt.unavailable) return;
-                      setRequestedDrinkId(opt.id);
-                      setDrinkMenuOpen(false);
-                    }}
-                    className={`flex w-full items-center justify-between px-2 py-1.5 text-[11px] ${
-                      opt.unavailable
-                        ? "cursor-not-allowed text-bh-faint opacity-60"
-                        : "hover:bg-bh-card"
-                    } ${
-                      !opt.unavailable && requestedDrinkId === opt.id
-                        ? "bg-primary/10 text-primary"
-                        : opt.unavailable
-                          ? ""
-                          : "text-bh-text"
-                    }`}
-                  >
-                    <span className="shrink-0 text-[10px] text-bh-muted">
-                      {opt.unavailable ? "" : `+₪${formatIls(opt.price)}`}
-                    </span>
-                    <span className="flex min-w-0 items-center gap-2">
-                      <span className="min-w-0 truncate text-end">
-                        <span className="block truncate">{opt.label}</span>
-                        {opt.unavailable ? (
-                          <span className="block text-[9px] font-semibold text-amber-400/90">
-                            {t("ui.outOfStock")}
-                          </span>
-                        ) : null}
-                      </span>
-                      <img
-                        src={opt.image}
-                        alt=""
-                        className="h-6 w-6 shrink-0 rounded-md border border-bh-border-strong object-cover"
-                        loading="lazy"
-                      />
-                    </span>
-                  </button>
-                ))}
-              </div>
-            ) : null}
+              {t("ui.addDrinkQuestion")}
+            </p>
+            <MealDrinkChoices
+              options={drinkOptions}
+              selectedId={requestedDrinkId}
+              qty={requestedDrinkQty}
+              disabled={isOutOfStock}
+              compact
+              t={t}
+              onChange={(id, nextQty) => {
+                setRequestedDrinkId(id);
+                setRequestedDrinkQty(id ? nextQty : 1);
+              }}
+            />
           </div>
           <label
             htmlFor={`seller-notes-${item.id}`}

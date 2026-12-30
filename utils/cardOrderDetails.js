@@ -1,4 +1,5 @@
 import { lineTotal } from "@/utils/cartMoney";
+import { requestedDrinkDisplayLabel } from "@/utils/requestedDrink";
 import { sortSaladsForDisplay } from "@/utils/saladDisplayOrder";
 import { cartLineProductId } from "@/hooks/useCart";
 import {
@@ -44,9 +45,7 @@ export function buildCardOrderDetailsFromItems(items) {
       salads: sals,
       extras: exs,
       lineTotal: lineTotal(item),
-      requestedDrinkLabel: item.requestedDrinkLabel
-        ? String(item.requestedDrinkLabel).trim() || undefined
-        : undefined,
+      requestedDrinkLabel: requestedDrinkDisplayLabel(item) || undefined,
       requestedDrinkPrice: Number.isFinite(Number(item.requestedDrinkPrice))
         ? Number(item.requestedDrinkPrice)
         : undefined,

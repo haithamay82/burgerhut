@@ -3,6 +3,7 @@ import { formatCartLineSaladsForOrder } from "@/utils/saladDisplayOrder";
 import { specialBurgerMenuDescription } from "@/utils/specialBurgerMealDescription";
 import { laffaPattySummary } from "@/utils/laffaBurgerPatty";
 import { getCartItemsInWhatsAppOrder } from "@/utils/whatsapp";
+import { requestedDrinkDisplayLabel } from "@/utils/requestedDrink";
 
 /**
  * פירוט פריטי הזמנה (כמו במסך מטבח/ניהול) — לתצוגת לקוח או משותפת.
@@ -119,9 +120,9 @@ export default function OrderItemsDetailList({
                   : ""}
               </p>
             ) : null}
-            {it.requestedDrinkLabel ? (
+            {requestedDrinkDisplayLabel(it) ? (
               <p className="text-[13px] font-medium text-sky-200/90">
-                {t("wa.drink")}: {it.requestedDrinkLabel}
+                {t("wa.drink")}: {requestedDrinkDisplayLabel(it)}
                 {Number.isFinite(Number(it.requestedDrinkPrice))
                   ? ` (+₪${Number(it.requestedDrinkPrice).toFixed(0)})`
                   : ""}
