@@ -425,7 +425,7 @@ const HE = {
   "ui.mealFriesForMealLabel": "בחר מטוגנים למנה:",
   "ui.mealFriesSelectPlaceholder": "בחר",
   "ui.mealFriesMultiHint":
-    "צ'יפס, מיקס הבית ומיקס צ'יפס — בחירה אחת בלבד. את שאר המטוגנים אפשר לבחור יחד.",
+    "צ'יפס ומיקס הבית — בחירה אחת בלבד. את שאר המטוגנים אפשר לבחור יחד.",
   "ui.mealFriesValidate": "בחרו לפחות אפשרות אחת למטוגנים למנה לפני ההוספה לעגלה.",
   "ui.mealFries.none": "ללא מטוגנים",
   "ui.mealFries.regular": "צ'יפס",
@@ -1839,7 +1839,7 @@ const AR = {
   "ui.mealFriesForMealLabel": "اختر المقليات مع الوجبة:",
   "ui.mealFriesSelectPlaceholder": "اختر",
   "ui.mealFriesMultiHint":
-    "البطاطا وميكس البيت وميكس التشيبس — اختيار واحد فقط. باقي المقليات يمكن اختيارها معاً.",
+    "البطاطا وميكس البيت — اختيار واحد فقط. باقي المقليات يمكن اختيارها معاً.",
   "ui.mealFriesValidate": "اختر خياراً واحداً على الأقل للمقليات مع الوجبة قبل الإضافة إلى السلة.",
   "ui.mealFries.none": "بدون مقليات",
   "ui.mealFries.regular": "بطاطا",

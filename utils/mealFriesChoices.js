@@ -12,13 +12,10 @@ export const MEAL_FRIES_REGULAR_ID = "meal-fries-regular";
 
 export const MEAL_FRIES_MIX_ID = "meal-fries-mix";
 
-export const MEAL_FRIES_CHIPS_MIX_ID = "meal-fries-chips-mix";
-
-/** צ'יפס / מיקס הבית / מיקס צ'יפס — בחירה אחת בלבד */
+/** צ'יפס ומיקס הבית — בחירה אחת בלבד */
 export const MEAL_FRIES_EXCLUSIVE_IDS = new Set([
   MEAL_FRIES_REGULAR_ID,
   MEAL_FRIES_MIX_ID,
-  MEAL_FRIES_CHIPS_MIX_ID,
 ]);
 
 /** תמונות כמו פריטי sides בתפריט — מיקס הבית ומיקס צ'יפס מיד אחרי צ'יפס */
@@ -69,7 +66,7 @@ export function mealFriesEffectiveExtraPrice(id, _selectedIds) {
 }
 
 /**
- * משאיר לכל היותר אפשרות אחת מבין צ'יפס / מיקס הבית / מיקס צ'יפס.
+ * משאיר לכל היותר אפשרות אחת מבין צ'יפס ומיקס הבית.
  * @param {string[]} ids
  * @returns {string[]}
  */
