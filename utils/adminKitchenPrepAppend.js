@@ -4,6 +4,7 @@ import {
   PATTY_GRAMS_ORDER,
 } from "@/utils/burgerPattyPrep";
 import { aggregateMealFriesCartSummary } from "@/utils/mealFriesCartSummary";
+import { aggregateDrinksCartSummary } from "@/utils/drinksCartSummary";
 
 /**
  * @param {unknown} row
@@ -96,6 +97,16 @@ export function buildAdminKitchenPrepPlainSuffix(tr, items, sortLocale = "he") {
     chunks.push(
       `${tr("checkout.mealFriesCartSummaryTitle")}\n${lines.join("\n")}`
     );
+  }
+
+  const drinkRows = aggregateDrinksCartSummary(list, sortLocale);
+  if (drinkRows.length) {
+    const lines = drinkRows.map((r) =>
+      tr("admin.prepAggLine")
+        .replace("{n}", String(r.qty))
+        .replace("{label}", r.label)
+    );
+    chunks.push(`${tr("admin.prepDrinksTitle")}\n${lines.join("\n")}`);
   }
 
   const topRows = aggregatePrepRowsForAdmin(list, "toppings", sortLocale);

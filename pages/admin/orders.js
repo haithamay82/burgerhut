@@ -66,6 +66,7 @@ import {
   buildAdminKitchenPrepPlainSuffix,
 } from "@/utils/adminKitchenPrepAppend";
 import { aggregateMealFriesCartSummary } from "@/utils/mealFriesCartSummary";
+import { aggregateDrinksCartSummary } from "@/utils/drinksCartSummary";
 import {
   ensureFreshAdminWebPush,
   getAdminLocalPushSubscribed,
@@ -5671,6 +5672,30 @@ export default function AdminOrdersPage() {
                                   <ul className="list-inside list-disc space-y-0.5 text-gray-200">
                                     {rows.map((r) => (
                                       <li key={`prep-fries-${r.key}`}>
+                                        {t("admin.prepAggLine")
+                                          .replace("{n}", String(r.qty))
+                                          .replace("{label}", r.label)}
+                                      </li>
+                                    ))}
+                                  </ul>
+                                </div>
+                              );
+                            })()}
+                            {(() => {
+                              const sortLoc = locale === "ar" ? "ar" : "he";
+                              const rows = aggregateDrinksCartSummary(
+                                o.items || [],
+                                sortLoc
+                              );
+                              if (!rows.length) return null;
+                              return (
+                                <div className="mt-2 rounded-lg border border-sky-900/50 bg-sky-950/25 p-2 text-[11px] leading-relaxed text-sky-100/95">
+                                  <p className="mb-1 font-semibold text-sky-200">
+                                    {t("admin.prepDrinksTitle")}
+                                  </p>
+                                  <ul className="list-inside list-disc space-y-0.5 text-gray-200">
+                                    {rows.map((r) => (
+                                      <li key={`prep-drink-${r.key}`}>
                                         {t("admin.prepAggLine")
                                           .replace("{n}", String(r.qty))
                                           .replace("{label}", r.label)}

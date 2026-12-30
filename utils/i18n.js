@@ -1105,6 +1105,7 @@ const HE = {
   "admin.pattyPrepLine": "{n}× קציצת {g} גר׳",
   "admin.pattyPrep600Note":
     "למנה 600 גר׳ (×{n} במנה): הספירה לעיל מבוססת על 3×200 גר׳ למנה; ניתן גם להרכיב 2×220 + 160 גר׳.",
+  "admin.prepDrinksTitle": "סיכום שתיה",
   "admin.prepMealToppingsTitle": "סיכום תוספות למנות (בורגר / קריספי)",
   "admin.prepSideExtrasTitle": "סיכום תוספות רטבים בצד",
   "admin.prepAggLine": "{n}× {label}",
@@ -2522,6 +2523,7 @@ const AR = {
   "admin.pattyPrepLine": "{n}× قطعة {g} غ",
   "admin.pattyPrep600Note":
     "وجبة 600غ (×{n} في الطلبية): العد أعلاه يفترض 3×200غ لكل وجبة؛ يمكن أيضاً 2×220 + 160غ.",
+  "admin.prepDrinksTitle": "ملخص المشروبات",
   "admin.prepMealToppingsTitle": "ملخص الإضافات على الوجبات (برجر / كرسبي)",
   "admin.prepSideExtrasTitle": "ملخص صلصات إضافية على الجانب",
   "admin.prepAggLine": "{n}× {label}",
