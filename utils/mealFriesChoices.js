@@ -12,18 +12,22 @@ export const MEAL_FRIES_REGULAR_ID = "meal-fries-regular";
 
 export const MEAL_FRIES_MIX_ID = "meal-fries-mix";
 
-/** מחיר צ'יפס כשמיקס הבית גם מסומן */
-export const MEAL_FRIES_REGULAR_WITH_MIX_PRICE = 15;
+export const MEAL_FRIES_CHIPS_MIX_ID = "meal-fries-chips-mix";
 
-/** מחיר מיקס הבית כשצ'יפס גם מסומן */
-export const MEAL_FRIES_MIX_WITH_REGULAR_PRICE = 18;
+/** צ'יפס / מיקס הבית / מיקס צ'יפס — בחירה אחת בלבד */
+export const MEAL_FRIES_EXCLUSIVE_IDS = new Set([
+  MEAL_FRIES_REGULAR_ID,
+  MEAL_FRIES_MIX_ID,
+  MEAL_FRIES_CHIPS_MIX_ID,
+]);
 
-/** תמונות כמו פריטי sides בתפריט — מיקס הבית מיד אחרי צ'יפס */
+/** תמונות כמו פריטי sides בתפריט — מיקס הבית ומיקס צ'יפס מיד אחרי צ'יפס */
 /** @type {{ id: string, price: number, image: string | null }[]} */
 export const MEAL_FRIES_OPTIONS = [
   { id: "meal-fries-none", price: 0, image: null },
   { id: "meal-fries-regular", price: 0, image: "/menu/side-fries.png" },
   { id: "meal-fries-mix", price: 2, image: "/menu/side-mix.png" },
+  { id: "meal-fries-chips-mix", price: 18, image: "/menu/side-mix.png" },
   { id: "meal-fries-onion-rings", price: 18, image: "/menu/side-onion-rings.png" },
   { id: "meal-fries-potato-balls", price: 18, image: "/menu/side-mashed-balls.png" },
   { id: "meal-fries-potato", price: 18, image: "/menu/side-sweet-potato.png" },
@@ -56,22 +60,29 @@ export function mealFriesExtraPrice(id) {
 const MENU_ORDER_IDS = MEAL_FRIES_OPTIONS.map((o) => o.id);
 
 /**
- * מחיר תוספת לפי בחירה — צ'יפס + מיקס משנים זה את זה.
+ * מחיר תוספת לפי בחירה.
  * @param {string} id
- * @param {string[]} selectedIds
+ * @param {string[]} [_selectedIds]
  */
-export function mealFriesEffectiveExtraPrice(id, selectedIds) {
-  const ids = sortMealFriesIds(selectedIds);
-  const hasRegular = ids.includes(MEAL_FRIES_REGULAR_ID);
-  const hasMix = ids.includes(MEAL_FRIES_MIX_ID);
-  const sid = String(id || "").trim();
-  if (sid === MEAL_FRIES_REGULAR_ID) {
-    return hasMix ? MEAL_FRIES_REGULAR_WITH_MIX_PRICE : 0;
-  }
-  if (sid === MEAL_FRIES_MIX_ID) {
-    return hasRegular ? MEAL_FRIES_MIX_WITH_REGULAR_PRICE : mealFriesExtraPrice(sid);
-  }
-  return mealFriesExtraPrice(sid);
+export function mealFriesEffectiveExtraPrice(id, _selectedIds) {
+  return mealFriesExtraPrice(String(id || "").trim());
+}
+
+/**
+ * משאיר לכל היותר אפשרות אחת מבין צ'יפס / מיקס הבית / מיקס צ'יפס.
+ * @param {string[]} ids
+ * @returns {string[]}
+ */
+export function normalizeMealFriesExclusiveIds(ids) {
+  const sorted = sortMealFriesIds(ids);
+  const exclusive = sorted.filter((id) => MEAL_FRIES_EXCLUSIVE_IDS.has(id));
+  if (exclusive.length <= 1) return sorted;
+  const keep = [...exclusive].sort(
+    (a, b) => MENU_ORDER_IDS.indexOf(a) - MENU_ORDER_IDS.indexOf(b)
+  )[exclusive.length - 1];
+  return sorted.filter(
+    (id) => !MEAL_FRIES_EXCLUSIVE_IDS.has(id) || id === keep
+  );
 }
 
 /**
@@ -186,8 +197,14 @@ export function toggleMealFriesIdInSelection(prev, id) {
   }
   const next = new Set(cur);
   next.delete(MEAL_FRIES_NONE_ID);
-  if (next.has(id)) next.delete(id);
-  else next.add(id);
+  if (next.has(id)) {
+    next.delete(id);
+  } else {
+    if (MEAL_FRIES_EXCLUSIVE_IDS.has(id)) {
+      for (const exclusiveId of MEAL_FRIES_EXCLUSIVE_IDS) next.delete(exclusiveId);
+    }
+    next.add(id);
+  }
   return sortMealFriesIds([...next]);
 }
 

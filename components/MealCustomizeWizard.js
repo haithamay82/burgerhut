@@ -55,6 +55,7 @@ import {
   mealFriesI18nSuffix,
   mealFriesSelectionTotalExtra,
   normalizeMealFriesChoicesFromLine,
+  normalizeMealFriesExclusiveIds,
   sortMealFriesIds,
   sortMealFriesIdsByMenuOrder,
   toggleMealFriesIdInSelection,
@@ -394,7 +395,9 @@ export default function MealCustomizeWizard({
       }
       setRequestedDrinkId(String(line.requestedDrinkId || "").trim());
       setMealFriesSelectedIds(
-        normalizeMealFriesChoicesFromLine(line).map((c) => c.id)
+        normalizeMealFriesExclusiveIds(
+          normalizeMealFriesChoicesFromLine(line).map((c) => c.id)
+        )
       );
       setSellerNotes(String(line.sellerNotes || ""));
       if (isLaffaBurgerId(item.id)) {
