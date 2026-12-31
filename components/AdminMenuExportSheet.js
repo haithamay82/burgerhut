@@ -1,5 +1,6 @@
 import { forwardRef } from "react";
 import { menuItemName } from "@/utils/menuItemLabels";
+import { sortDrinkMenuItems } from "@/utils/drinkMenuOrder";
 
 function resolveImageSrc(url) {
   if (!url) return "";
@@ -33,9 +34,12 @@ const QUADRANT_LAYOUT = [
 const BOTTOM_QUADRANT = new Set(["sides", "crispy"]);
 
 function Quadrant({ gridArea, category, items, t, locale, columnSpan }) {
-  const catItems = items
-    .filter((row) => row.category === category)
-    .sort((a, b) => a.basePrice - b.basePrice);
+  const catItems = (() => {
+    const rows = items
+      .filter((row) => row.category === category)
+      .sort((a, b) => a.basePrice - b.basePrice);
+    return category === "drinks" ? sortDrinkMenuItems(rows) : rows;
+  })();
 
   const bottom = BOTTOM_QUADRANT.has(category);
 

@@ -40,9 +40,10 @@ import { useMenuCatalog } from "@/contexts/MenuCatalogContext";
 import { menuItemName, toppingDisplayName } from "@/utils/menuItemLabels";
 import { formatIls } from "@/utils/cartMoney";
 import {
-  normalizeRequestedDrinkQty,
-  requestedDrinkLineExtra,
+  buildRequestedDrinkCartFields,
+  requestedDrinkQtyMapFromLine,
 } from "@/utils/requestedDrink";
+import { sortDrinkMenuItems } from "@/utils/drinkMenuOrder";
 import MealDrinkChoices from "@/components/MealDrinkChoices";
 import { computeSaucesCharge, marginalSauceCharge } from "@/utils/saucePricing";
 import { useCart, customizationKey } from "@/hooks/useCart";
@@ -117,8 +118,9 @@ export default function MealCustomizeWizard({
   const [kidsBreadChoice, setKidsBreadChoice] = useState("round");
   const [adultCrispyBli, setAdultCrispyBli] = useState(false);
   const [sellerNotes, setSellerNotes] = useState("");
-  const [requestedDrinkId, setRequestedDrinkId] = useState("");
-  const [requestedDrinkQty, setRequestedDrinkQty] = useState(1);
+  const [requestedDrinkQtyById, setRequestedDrinkQtyById] = useState(
+    /** @type {Record<string, number>} */ ({})
+  );
   const [mealFriesSelectedIds, setMealFriesSelectedIds] = useState(
     /** @type {string[]} */ ([])
   );
@@ -295,7 +297,9 @@ export default function MealCustomizeWizard({
     : 0;
   const drinkOptions = useMemo(
     () =>
-      menuItems.filter((row) => row.category === "drinks").map((row) => ({
+      sortDrinkMenuItems(
+        menuItems.filter((row) => row.category === "drinks")
+      ).map((row) => ({
         id: row.id,
         label: menuItemName(row, t, locale),
         price: Number(row.basePrice) || 0,
@@ -317,10 +321,11 @@ export default function MealCustomizeWizard({
     [mealFriesSelectedIds]
   );
   const requestedDrinkPrice = useMemo(() => {
-    if (!requestedDrinkId) return 0;
-    const unit = drinkOptions.find((d) => d.id === requestedDrinkId)?.price || 0;
-    return requestedDrinkLineExtra(unit, requestedDrinkQty);
-  }, [requestedDrinkId, requestedDrinkQty, drinkOptions]);
+    return drinkOptions.reduce((sum, opt) => {
+      const qty = Math.floor(Number(requestedDrinkQtyById[opt.id]) || 0);
+      return qty > 0 ? sum + (Number(opt.price) || 0) * qty : sum;
+    }, 0);
+  }, [requestedDrinkQtyById, drinkOptions]);
   const finalUnitPrice = unitPrice + mealFriesPrice + requestedDrinkPrice;
 
   const editHydrateKey = useMemo(() => {
@@ -395,13 +400,7 @@ export default function MealCustomizeWizard({
       } else {
         setBunSauceOnBun(true);
       }
-      {
-        const drinkId = String(line.requestedDrinkId || "").trim();
-        setRequestedDrinkId(drinkId);
-        setRequestedDrinkQty(
-          drinkId ? normalizeRequestedDrinkQty(line.requestedDrinkQty, true) : 1
-        );
-      }
+      setRequestedDrinkQtyById(requestedDrinkQtyMapFromLine(line));
       setMealFriesSelectedIds(
         normalizeMealFriesExclusiveIds(
           normalizeMealFriesChoicesFromLine(line).map((c) => c.id)
@@ -438,8 +437,7 @@ export default function MealCustomizeWizard({
     setAdultCrispyBli(false);
     setCrispyTrayGrams(400);
     setSellerNotes("");
-    setRequestedDrinkId("");
-    setRequestedDrinkQty(1);
+    setRequestedDrinkQtyById({});
     setMealFriesSelectedIds([]);
     setIsAdding(false);
     setDonenessId(DEFAULT_BURGER_DONENESS_ID);
@@ -526,12 +524,16 @@ export default function MealCustomizeWizard({
       }
       return next;
     });
-    setRequestedDrinkId((prev) => {
-      if (prev && isUnavailable(prev)) {
-        setRequestedDrinkQty(1);
-        return "";
+    setRequestedDrinkQtyById((prev) => {
+      let changed = false;
+      const next = { ...prev };
+      for (const id of Object.keys(next)) {
+        if (isUnavailable(id)) {
+          delete next[id];
+          changed = true;
+        }
       }
-      return prev;
+      return changed ? next : prev;
     });
   }, [open, unavailableIds, isUnavailable]);
 
@@ -680,15 +682,10 @@ export default function MealCustomizeWizard({
       price: row.charge,
     }));
     const notesTrim = sellerNotes.trim();
-    const requestedDrinkLabel = requestedDrinkId
-      ? menuItemName(
-          menuItems.find((r) => r.id === requestedDrinkId) || {
-            id: requestedDrinkId,
-          },
-          t,
-          locale
-        )
-      : "";
+    const requestedDrinkFields = buildRequestedDrinkCartFields(
+      requestedDrinkQtyById,
+      drinkOptions
+    );
     const mfIds = sortMealFriesIdsByMenuOrder(mealFriesSelectedIds);
     const mfIdsForPrice = sortMealFriesIds(mealFriesSelectedIds);
     const mealFriesChoices = mfIds.map((id) => ({
@@ -730,17 +727,7 @@ export default function MealCustomizeWizard({
             sizeLabel: crispyTraySizeLabel(crispyTrayGrams, t),
           }
         : {}),
-      ...(requestedDrinkId
-        ? {
-            requestedDrinkId,
-            requestedDrinkLabel,
-            requestedDrinkPrice,
-            requestedDrinkQty: normalizeRequestedDrinkQty(
-              requestedDrinkQty,
-              true
-            ),
-          }
-        : {}),
+      ...(requestedDrinkFields || {}),
       ...(notesTrim ? { sellerNotes: notesTrim } : {}),
       ...(isLaffaBurger
         ? { specialPattyGrams: normalizeLaffaPattyGrams(specialPattyGrams) }
@@ -1438,14 +1425,10 @@ export default function MealCustomizeWizard({
             </h3>
             <MealDrinkChoices
               options={drinkOptions}
-              selectedId={requestedDrinkId}
-              qty={requestedDrinkQty}
+              selectedQtyById={requestedDrinkQtyById}
               disabled={blocked}
               t={t}
-              onChange={(id, nextQty) => {
-                setRequestedDrinkId(id);
-                setRequestedDrinkQty(id ? nextQty : 1);
-              }}
+              onChange={setRequestedDrinkQtyById}
             />
           </section>
         </div>

@@ -4,9 +4,8 @@ import { MAX_REQUESTED_DRINK_QTY } from "@/utils/requestedDrink";
 /**
  * @param {{
  *   options: { id: string, label: string, price: number, image?: string, unavailable?: boolean }[],
- *   selectedId: string,
- *   qty: number,
- *   onChange: (id: string, qty: number) => void,
+ *   selectedQtyById: Record<string, number>,
+ *   onChange: (next: Record<string, number>) => void,
  *   disabled?: boolean,
  *   compact?: boolean,
  *   t: (key: string) => string,
@@ -14,21 +13,29 @@ import { MAX_REQUESTED_DRINK_QTY } from "@/utils/requestedDrink";
  */
 export default function MealDrinkChoices({
   options,
-  selectedId,
-  qty,
+  selectedQtyById,
   onChange,
   disabled = false,
   compact = false,
   t,
 }) {
-  const selectedQty = Math.max(1, Math.floor(Number(qty) || 1));
+  const qtyMap =
+    selectedQtyById && typeof selectedQtyById === "object" ? selectedQtyById : {};
+
+  const setQty = (id, qty) => {
+    const next = { ...qtyMap };
+    if (qty < 1) delete next[id];
+    else next[id] = Math.min(MAX_REQUESTED_DRINK_QTY, qty);
+    onChange(next);
+  };
 
   return (
     <div
       className={`grid grid-cols-1 ${compact ? "gap-1.5 sm:grid-cols-2" : "gap-2 sm:grid-cols-2"}`}
     >
       {options.map((opt) => {
-        const selected = selectedId === opt.id;
+        const selectedQty = Math.max(0, Math.floor(Number(qtyMap[opt.id]) || 0));
+        const selected = selectedQty > 0;
         const blocked = disabled || opt.unavailable;
         return (
           <div
@@ -48,11 +55,7 @@ export default function MealDrinkChoices({
               disabled={blocked}
               onClick={() => {
                 if (blocked) return;
-                if (selected) {
-                  onChange(opt.id, Math.min(MAX_REQUESTED_DRINK_QTY, selectedQty + 1));
-                  return;
-                }
-                onChange(opt.id, 1);
+                setQty(opt.id, selected ? selectedQty + 1 : 1);
               }}
               className={`flex min-w-0 flex-1 items-center text-start ${
                 compact ? "gap-1.5" : "gap-2"
@@ -109,11 +112,7 @@ export default function MealDrinkChoices({
                   aria-label={t("ui.drinkQtyDecrease")}
                   onClick={() => {
                     if (disabled) return;
-                    if (selectedQty <= 1) {
-                      onChange("", 0);
-                      return;
-                    }
-                    onChange(opt.id, selectedQty - 1);
+                    setQty(opt.id, selectedQty - 1);
                   }}
                   className={`flex items-center justify-center rounded-full border leading-none ${
                     compact ? "h-6 w-6 text-sm" : "h-7 w-7 text-base"
@@ -132,10 +131,7 @@ export default function MealDrinkChoices({
                   aria-label={t("ui.drinkQtyIncrease")}
                   onClick={() => {
                     if (disabled) return;
-                    onChange(
-                      opt.id,
-                      Math.min(MAX_REQUESTED_DRINK_QTY, selectedQty + 1)
-                    );
+                    setQty(opt.id, selectedQty + 1);
                   }}
                   className={`flex items-center justify-center rounded-full border leading-none ${
                     compact ? "h-6 w-6 text-sm" : "h-7 w-7 text-base"

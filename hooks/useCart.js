@@ -9,7 +9,10 @@ import {
 import { sumCartLines } from "@/utils/cartMoney";
 import { INVENTORY_MANAGED_SALAD_IDS } from "@/utils/menuData";
 import { mealFriesCustomizationKeyFromLine } from "@/utils/mealFriesChoices";
-import { requestedDrinkQtyFromLine } from "@/utils/requestedDrink";
+import {
+  requestedDrinkChoicesFromLine,
+  requestedDrinkCustomizationKey,
+} from "@/utils/requestedDrink";
 import {
   isLaffaBurgerId,
   normalizeLaffaPattyGrams,
@@ -44,8 +47,13 @@ export function cartLineProductId(item) {
 export function lineHasUnavailableInventory(line, isUnavailable) {
   const pid = cartLineProductId(line);
   if (pid && isUnavailable(pid)) return true;
-  const drinkId = String(line?.requestedDrinkId || "").trim();
-  if (drinkId && isUnavailable(drinkId)) return true;
+  if (
+    requestedDrinkChoicesFromLine(line).some((choice) =>
+      isUnavailable(choice.id)
+    )
+  ) {
+    return true;
+  }
   const tops = line.toppings;
   if (Array.isArray(tops)) {
     const badTop = tops.some(
@@ -85,10 +93,7 @@ export function customizationKey(item) {
   const size = item.sizeLabel ?? "";
   const doneness = String(item.burgerDoneness?.id ?? "").trim();
   const notes = String(item.sellerNotes ?? "").trim();
-  const requestedDrink = String(item.requestedDrinkId ?? "").trim();
-  const requestedDrinkQty = requestedDrink
-    ? String(requestedDrinkQtyFromLine(item))
-    : "";
+  const requestedDrink = requestedDrinkCustomizationKey(item);
   const mealFries = mealFriesCustomizationKeyFromLine(item);
   const bun =
     item.bunSauceOnBun === false
@@ -109,7 +114,7 @@ export function customizationKey(item) {
   const trayGrams = isCrispyTrayId(pid)
     ? String(normalizeCrispyTrayGrams(item.crispyTrayGrams))
     : "";
-  const base = `${pid}|${size}|${variant}|${kidsBread}|${doneness}|${salads}|${tops}|${extras}|${mealFries}|${requestedDrink}|${requestedDrinkQty}|${bun}|${notes}`;
+  const base = `${pid}|${size}|${variant}|${kidsBread}|${doneness}|${salads}|${tops}|${extras}|${mealFries}|${requestedDrink}|${bun}|${notes}`;
   const withPatty = specialPatty ? `${base}|${specialPatty}` : base;
   return trayGrams ? `${withPatty}|${trayGrams}` : withPatty;
 }

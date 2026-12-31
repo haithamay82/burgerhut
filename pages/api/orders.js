@@ -138,11 +138,19 @@ export default async function handler(req, res) {
       if (pid && managedProductIds.has(pid) && unavailable.has(pid)) {
         return res.status(400).json({ ok: false, error: "item_unavailable" });
       }
-      const drinkId = String(line?.requestedDrinkId || "").trim();
+      const drinkChoices = Array.isArray(line?.requestedDrinkChoices)
+        ? line.requestedDrinkChoices
+        : [];
+      const drinkIds = drinkChoices.length
+        ? drinkChoices.map((choice) => String(choice?.id || "").trim())
+        : [String(line?.requestedDrinkId || "").trim()];
       if (
-        drinkId &&
-        managedProductIds.has(drinkId) &&
-        unavailable.has(drinkId)
+        drinkIds.some(
+          (drinkId) =>
+            drinkId &&
+            managedProductIds.has(drinkId) &&
+            unavailable.has(drinkId)
+        )
       ) {
         return res.status(400).json({ ok: false, error: "item_unavailable" });
       }

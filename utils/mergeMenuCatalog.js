@@ -3,6 +3,7 @@ import {
   BURGER_TOPPINGS,
   CRISPY_EXCLUDED_TOPPING_IDS,
 } from "@/utils/menuData";
+import { sortDrinkMenuItems } from "@/utils/drinkMenuOrder";
 
 const ALLOWED_CATEGORIES = new Set([
   "burgers",
@@ -214,7 +215,7 @@ export function mergeMenuItemsFromEditor(editor) {
     });
   }
 
-  return Array.from(byId.values());
+  return sortDrinkMenuItems(Array.from(byId.values()));
 }
 
 /**

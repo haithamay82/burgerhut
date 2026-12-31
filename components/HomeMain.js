@@ -9,6 +9,7 @@ import { CATEGORIES, SHOW_SPECIALS_IN_HOME_MENU } from "@/utils/menuData";
 import { useMenuCatalog } from "@/contexts/MenuCatalogContext";
 import { useLocale } from "@/contexts/LocaleContext";
 import { formatIls } from "@/utils/cartMoney";
+import { sortDrinkMenuItems } from "@/utils/drinkMenuOrder";
 import { useEffect, useState } from "react";
 import HomeMediaSlider from "@/components/HomeMediaSlider";
 import HomeBurgerMascot from "@/components/HomeBurgerMascot";
@@ -49,9 +50,12 @@ export default function HomeMain({
   const mapOpenUrl = `https://www.google.com/maps/search/?api=1&query=${mapQuery}`;
   const wazeOpenUrl = `https://waze.com/ul?q=${mapQuery}&navigate=yes`;
 
-  const filteredItems = menuItems
-    .filter((item) => item.category === activeCategory)
-    .sort((a, b) => a.basePrice - b.basePrice);
+  const filteredItems = (() => {
+    const rows = menuItems
+      .filter((item) => item.category === activeCategory)
+      .sort((a, b) => a.basePrice - b.basePrice);
+    return activeCategory === "drinks" ? sortDrinkMenuItems(rows) : rows;
+  })();
   const discountActive =
     discountCfg.enabled &&
     Number(discountCfg.percent) > 0 &&

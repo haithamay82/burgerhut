@@ -1,9 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { formatIls } from "@/utils/cartMoney";
-import {
-  normalizeRequestedDrinkQty,
-  requestedDrinkLineExtra,
-} from "@/utils/requestedDrink";
+import { buildRequestedDrinkCartFields } from "@/utils/requestedDrink";
+import { sortDrinkMenuItems } from "@/utils/drinkMenuOrder";
 import MealDrinkChoices from "@/components/MealDrinkChoices";
 import { useCart } from "@/hooks/useCart";
 import {
@@ -34,8 +32,9 @@ export default function SimpleMenuItemCard({ item }) {
   const isOutOfStock = isUnavailable(item.id);
   const [quantity, setQuantity] = useState(1);
   const [sellerNotes, setSellerNotes] = useState("");
-  const [requestedDrinkId, setRequestedDrinkId] = useState("");
-  const [requestedDrinkQty, setRequestedDrinkQty] = useState(1);
+  const [requestedDrinkQtyById, setRequestedDrinkQtyById] = useState(
+    /** @type {Record<string, number>} */ ({})
+  );
   const [mealFriesSelectedIds, setMealFriesSelectedIds] = useState(
     /** @type {string[]} */ ([])
   );
@@ -52,7 +51,9 @@ export default function SimpleMenuItemCard({ item }) {
     item.category !== "sides" && item.category !== "drinks";
   const drinkOptions = useMemo(
     () =>
-      menuItems.filter((row) => row.category === "drinks").map((row) => ({
+      sortDrinkMenuItems(
+        menuItems.filter((row) => row.category === "drinks")
+      ).map((row) => ({
         id: row.id,
         label: menuItemName(row, t, locale),
         price: Number(row.basePrice) || 0,
@@ -63,11 +64,18 @@ export default function SimpleMenuItemCard({ item }) {
   );
 
   useEffect(() => {
-    if (requestedDrinkId && isUnavailable(requestedDrinkId)) {
-      setRequestedDrinkId("");
-      setRequestedDrinkQty(1);
-    }
-  }, [requestedDrinkId, isUnavailable]);
+    setRequestedDrinkQtyById((prev) => {
+      let changed = false;
+      const next = { ...prev };
+      for (const id of Object.keys(next)) {
+        if (isUnavailable(id)) {
+          delete next[id];
+          changed = true;
+        }
+      }
+      return changed ? next : prev;
+    });
+  }, [isUnavailable]);
   const mealFriesRows = useMemo(
     () =>
       MEAL_FRIES_OPTIONS.map((o) => ({
@@ -81,10 +89,11 @@ export default function SimpleMenuItemCard({ item }) {
     [mealFriesSelectedIds]
   );
   const requestedDrinkPrice = useMemo(() => {
-    if (!requestedDrinkId) return 0;
-    const unit = drinkOptions.find((d) => d.id === requestedDrinkId)?.price || 0;
-    return requestedDrinkLineExtra(unit, requestedDrinkQty);
-  }, [requestedDrinkId, requestedDrinkQty, drinkOptions]);
+    return drinkOptions.reduce((sum, opt) => {
+      const qty = Math.floor(Number(requestedDrinkQtyById[opt.id]) || 0);
+      return qty > 0 ? sum + (Number(opt.price) || 0) * qty : sum;
+    }, 0);
+  }, [requestedDrinkQtyById, drinkOptions]);
   const finalUnitPrice =
     (Number(item.basePrice) || 0) + mealFriesPrice + requestedDrinkPrice;
 
@@ -97,16 +106,9 @@ export default function SimpleMenuItemCard({ item }) {
       return;
     }
     const notesTrim = showSellerNotes ? sellerNotes.trim() : "";
-    const requestedDrinkLabel =
-      showSellerNotes && requestedDrinkId
-        ? menuItemName(
-            menuItems.find((r) => r.id === requestedDrinkId) || {
-              id: requestedDrinkId,
-            },
-            t,
-            locale
-          )
-        : "";
+    const requestedDrinkFields = showSellerNotes
+      ? buildRequestedDrinkCartFields(requestedDrinkQtyById, drinkOptions)
+      : null;
     const mfIds = sortMealFriesIdsByMenuOrder(mealFriesSelectedIds);
     const mfIdsForPrice = sortMealFriesIds(mealFriesSelectedIds);
     const mealFriesChoices = mfIds.map((id) => ({
@@ -135,17 +137,7 @@ export default function SimpleMenuItemCard({ item }) {
             mealFriesPrice: mfPriceSum,
           }
         : {}),
-      ...(showSellerNotes && requestedDrinkId
-        ? {
-            requestedDrinkId,
-            requestedDrinkLabel,
-            requestedDrinkPrice,
-            requestedDrinkQty: normalizeRequestedDrinkQty(
-              requestedDrinkQty,
-              true
-            ),
-          }
-        : {}),
+      ...(requestedDrinkFields || {}),
       ...(notesTrim ? { sellerNotes: notesTrim } : {}),
     };
     const afterMerge = simulateCartAfterAdd(cartItems, linePayload);
@@ -163,8 +155,7 @@ export default function SimpleMenuItemCard({ item }) {
     addItem(linePayload);
     setQuantity(1);
     setSellerNotes("");
-    setRequestedDrinkId("");
-    setRequestedDrinkQty(1);
+    setRequestedDrinkQtyById({});
     setMealFriesSelectedIds([]);
     setTimeout(() => setIsAdding(false), 300);
   };
@@ -274,15 +265,11 @@ export default function SimpleMenuItemCard({ item }) {
             </p>
             <MealDrinkChoices
               options={drinkOptions}
-              selectedId={requestedDrinkId}
-              qty={requestedDrinkQty}
+              selectedQtyById={requestedDrinkQtyById}
               disabled={isOutOfStock}
               compact
               t={t}
-              onChange={(id, nextQty) => {
-                setRequestedDrinkId(id);
-                setRequestedDrinkQty(id ? nextQty : 1);
-              }}
+              onChange={setRequestedDrinkQtyById}
             />
           </div>
           <label
