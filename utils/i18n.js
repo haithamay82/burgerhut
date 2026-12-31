@@ -248,7 +248,7 @@ const HE = {
   "menu.crispy-chicken-tortilla-large.name": "קריספי צ׳יקן טורטיה גדולה",
   "menu.crispy-chicken-tortilla-large.desc": "טורטיה עם עוף קריספי — מנה גדולה.",
   "menu.crispy-chicken-tray.name": "מגש קריספי",
-  "menu.crispy-chicken-tray.desc": "מגש עוף קריספי ללא לחם — בחירת 400 או 500 גרם.",
+  "menu.crispy-chicken-tray.desc": "מגש עוף קריספי ללא לחם — בחירת 400, 500 או 600 גרם.",
   "menu.laffaburger.name": "טורטיה בורגר",
   "menu.side-fries.name": "צ׳יפס",
   "menu.side-fries.desc": "צ׳יפס זיגזג.",
@@ -341,6 +341,7 @@ const HE = {
   "ui.crispyTrayGrams.title": "משקל המגש",
   "ui.crispyTrayGrams.400": "400 גרם",
   "ui.crispyTrayGrams.500": "500 גרם",
+  "ui.crispyTrayGrams.600": "600 גרם",
   "ui.saucePricingHint":
     "בחר רוטב אחד ללא עלות. מרוטב שני ₪4 לכל רוטב. רוטב צ׳דר ₪8. רוטב גדול ₪10.",
   "ui.saucePlus": "+₪",
@@ -1665,7 +1666,7 @@ const AR = {
   "menu.crispy-chicken-tortilla-large.name": "كريسبي تشيكن تورتيلا كبيرة",
   "menu.crispy-chicken-tortilla-large.desc": "تورتيلا بدجاج مقرمش — حجم كبير.",
   "menu.crispy-chicken-tray.name": "صينية كريسبي",
-  "menu.crispy-chicken-tray.desc": "صينية دجاج مقرمش بدون خبز — اختيار 400 أو 500 غرام.",
+  "menu.crispy-chicken-tray.desc": "صينية دجاج مقرمش بدون خبز — اختيار 400 أو 500 أو 600 غرام.",
   "menu.laffaburger.name": "تورتيلا برغر",
   "menu.side-fries.name": "بطاطا",
   "menu.side-fries.desc": "بطاطا متموجة.",
@@ -1758,6 +1759,7 @@ const AR = {
   "ui.crispyTrayGrams.title": "وزن الصينية",
   "ui.crispyTrayGrams.400": "400 غرام",
   "ui.crispyTrayGrams.500": "500 غرام",
+  "ui.crispyTrayGrams.600": "600 غرام",
   "ui.saucePricingHint":
     "اختر صلصة واحدة دون تكلفة. من الصلصة الثانية 4₪ لكل صلصة. صلصة الشيدر 8₪. الصلصة الكبيرة 10₪.",
   "ui.saucePlus": "+₪",
