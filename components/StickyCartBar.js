@@ -92,7 +92,7 @@ export default function StickyCartBar() {
       <div className="pointer-events-auto mx-auto flex w-full max-w-4xl flex-col px-4">
         {panelOpen ? (
           <div
-            className="mb-0 max-h-[min(58vh,28rem)] overflow-y-auto rounded-t-2xl border border-b-0 border-bh-border bg-bh-elevated/98 px-3 pb-3 pt-3 shadow-[0_-8px_40px_rgba(0,0,0,0.45)] backdrop-blur-md"
+            className="mb-0 max-h-[min(58vh,28rem)] overflow-y-auto rounded-t-2xl border border-b-0 border-bh-border bg-bh-cart-panel px-3 pb-3 pt-3 shadow-[0_-8px_40px_rgba(0,0,0,0.45)]"
             role="dialog"
             aria-label={t("cart.panelTitle")}
           >
@@ -120,7 +120,7 @@ export default function StickyCartBar() {
                 return (
                 <div
                   key={`${item.id}-${index}`}
-                  className="flex flex-col gap-2 rounded-lg bg-bh-card p-2 text-xs"
+                  className="flex flex-col gap-2 rounded-lg bg-bh-cart-item p-2 text-xs"
                 >
                   <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0 flex-1">
@@ -313,7 +313,7 @@ export default function StickyCartBar() {
           </div>
         ) : null}
 
-        <div className="border-t border-bh-border bg-bh-overlay py-3 backdrop-blur">
+        <div className="border-t border-bh-border bg-bh-cart-bar py-3">
           <div className="flex flex-wrap items-center gap-2">
             <div className="min-w-0 flex-1 basis-[8rem]">
               <span className="text-xs text-bh-faint">{t("cart.label")}</span>
@@ -325,7 +325,7 @@ export default function StickyCartBar() {
               type="button"
               onClick={() => setPanelOpen((v) => !v)}
               aria-expanded={panelOpen}
-              className="flex min-h-[2.5rem] flex-1 items-center justify-center rounded-full border border-bh-border-strong bg-bh-card px-3 text-center text-xs font-medium text-bh-text hover:border-bh-border-strong md:flex-none md:px-5"
+              className="flex min-h-[2.5rem] flex-1 items-center justify-center rounded-full border border-bh-border-strong bg-bh-cart-item px-3 text-center text-xs font-medium text-bh-text hover:border-bh-border-strong md:flex-none md:px-5"
             >
               {panelOpen ? t("cart.hideCart") : t("cart.showCart")}
             </button>

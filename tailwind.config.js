@@ -29,6 +29,9 @@ module.exports = {
         "bh-hover": "var(--bh-hover)",
         "bh-overlay": "var(--bh-overlay)",
         "bh-overlay-soft": "var(--bh-overlay-soft)",
+        "bh-cart-panel": "var(--bh-cart-panel)",
+        "bh-cart-item": "var(--bh-cart-item)",
+        "bh-cart-bar": "var(--bh-cart-bar)",
       },
       fontFamily: {
         sans: ["system-ui", "ui-sans-serif", "sans-serif"]
